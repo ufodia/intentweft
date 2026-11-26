@@ -92,6 +92,7 @@ This is a consistency rule, not an automated risk judgment. The agent must estab
 ```text
 python <skill-dir>/scripts/evidence.py snapshot --root <project> --out <sources.json> policy.md src/handler.py
 python <skill-dir>/scripts/evidence.py check <report.json> --root <project>
+python <skill-dir>/scripts/evidence.py recheck <report.json> --root <project>
 ```
 
 `snapshot` emits a `sources` object for explicitly named files. Merge those entries into the report, keeping IDs unique. Existing outputs are protected; use `--force` only when replacing your intended generated snapshot. `check` validates the supported structure, references, verdict consistency, and file hashes under the supplied root. It does not run project tests or check the truth, completeness, or authority of statements.
@@ -99,10 +100,17 @@ python <skill-dir>/scripts/evidence.py check <report.json> --root <project>
 | Exit status | Meaning |
 | --- | --- |
 | `0` | Snapshot written, or report valid and current. A valid report with verdict `needs-action` or `insufficient-evidence` also returns `0`. |
+| `0` (`recheck`) | Comparison JSON emitted. Read the file states and affected records from the result. |
 | `1` | Invalid input or report, stale file evidence, or an I/O failure. |
 | `2` | Invalid command arguments. |
 
 Read the report verdict separately from the exit status. Successful validation establishes the supported structure and file freshness only.
+
+### Recheck a prior report
+
+`recheck` validates the prior report's structure and compares each declared file under the supplied project root. It reports `current`, `changed`, `missing`, or `unavailable` separately and lists affected requirement, finding, and check IDs. A finding is selected when its own evidence, its risk-acceptance evidence, or one of its linked requirements references a changed or unavailable file. A check is selected from its own source references. Non-file source IDs are listed for separate review. The result carries the `recorded_verdict` from the prior report and leaves the original report and project files untouched.
+
+Use these IDs to prioritize inspection, then compare the relevant source and execution context before changing any requirement or verdict. Refresh dates and hashes only after that inspection. Use `check` for the final updated report. Reports with only non-file sources return an empty file comparison.
 
 Forced replacement writes are staged in a sibling temporary file and published only after the write succeeds. Failed new writes clean up their partial output when possible. Output paths containing symlinks or reparse points, reserved Windows device names, alternate data stream syntax (a colon outside the Windows drive anchor), unsafe Windows filename components, or nonregular output files are rejected. Explicit parent navigation such as `../sources.json` is supported for output paths. The helper does not provide a general filesystem transaction or protect against concurrent hostile changes to the working directory.
 

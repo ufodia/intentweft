@@ -62,9 +62,11 @@ Record a completed source inspection as a check when it can establish the requir
 Use the bundled helper when a durable report needs file freshness and structural checks:
 
 ```text
-python <skill-dir>/scripts/evidence.py snapshot --root <project> --out <sources.json> <relative-file> ...
-python <skill-dir>/scripts/evidence.py check <report.json> --root <project>
+python "<skill-dir>/scripts/evidence.py" snapshot --root "<project>" --out "<sources.json>" "<relative-file>"
+python "<skill-dir>/scripts/evidence.py" check "<report.json>" --root "<project>"
 ```
+
+When revisiting a prior report, run `recheck` with the same arguments as `check` to locate changed or unavailable files and the recorded requirements, findings, and checks that depend on them. Revisit those records first, refresh material external or execution evidence separately, and retain the prior report. A matching file still needs interpretation when its context changed.
 
 Inspect the script before running it if required by the host. Supply explicitly selected files within the authorized project scope; do not scan unrelated private directories or credential files. The helper hashes files and validates report consistency. It does not establish that claims are true, tests are sufficient, or the system is secure. See [report-format.md](references/report-format.md) and [report.example.json](assets/report.example.json).
 

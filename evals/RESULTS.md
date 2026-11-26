@@ -37,6 +37,10 @@ A further fresh agent session used the updated skill with only the isolated `ver
 
 A fresh session used an installed copy of IntentWeft in a disposable project containing the billing-retry fixture. It produced both a human review and a JSON report, captured five explicit file fingerprints with the installed helper, and validated the final report successfully. The report verdict was `needs-action`, with one finding, one requirement, and eight sources. An in-memory reproduction passed ordinary retries and failed the crash/retry requirement with a doubled balance; the failing reproduction exited `1`, while successful report validation exited `0`. No supplied application source or installed skill was modified. This validates a complete authoring workflow on synthetic data, not production database behavior or a Claude runtime.
 
+## Prior-report recheck exercise
+
+On November 26, 2026, a separate agent used an installed copy in a disposable project with a prior report, an edited README, and a missing release-check file. The CLI mapped changed file evidence to both affected requirements, the resolved finding, and the prior runtime check. The reviewer identified the new unsupported claim, treated the rev B behavior as unknown, and requested a fresh scoped check. No product runtime was available in the fixture.
+
 ## Remaining coverage
 
 - Run the same fixtures in a real Claude Code session and retain raw responses with host/model metadata.

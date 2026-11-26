@@ -116,7 +116,10 @@ For a durable JSON report, fingerprint only the files you selected:
 ~~~bash
 python skills/intentweft/scripts/evidence.py snapshot --root /path/to/project --out sources.json product-brief.md src/analytics.ts
 python skills/intentweft/scripts/evidence.py check report.json --root /path/to/project
+python skills/intentweft/scripts/evidence.py recheck report.json --root /path/to/project
 ~~~
+
+Use `recheck` after a change to see stale or unavailable files alongside the recorded requirement, finding, and check IDs they affect. The old report stays intact so you can compare its basis with fresh evidence.
 
 The helper reads the named files without network requests and stores paths and hashes, not file contents. It can detect listed files that have changed and check report structure and cross-references. It does not prove that a claim is true, find unlisted changes, run project tests, or certify correctness. See the [report format](skills/intentweft/references/report-format.md).
 

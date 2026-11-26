@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Capture explicit file fingerprints and check IntentWeft report structure/freshness.
+"""Capture file fingerprints, check a report, or map stale evidence to review records.
 
 No network access, content extraction, model calls, or semantic truth checking.
 """
@@ -174,8 +174,7 @@ def _date(value: object, where: str) -> None:
         raise EvidenceError(error) from exc
 
 
-def project_file(root: Path, locator: str) -> Path:
-    """Resolve one portable relative file locator without traversing symlinks."""
+def _locator_parts(locator: str) -> list[str]:
     _text(locator, "file locator")
     windows = PureWindowsPath(locator)
     # Check both syntaxes even when running on POSIX; reports are portable.
@@ -186,9 +185,20 @@ def project_file(root: Path, locator: str) -> Path:
     parts = locator.split("/")
     for part in parts:
         _validate_component(part, "file locator")
+    return parts
+
+
+def _project_root(root: Path) -> Path:
     base = root.resolve(strict=True)
     if not base.is_dir():
         raise EvidenceError(f"project root is not a directory: {root}")
+    return base
+
+
+def project_file(root: Path, locator: str) -> Path:
+    """Resolve one portable relative file locator without traversing symlinks."""
+    parts = _locator_parts(locator)
+    base = _project_root(root)
     target = base
     for part in parts:
         target = target / part
@@ -252,9 +262,7 @@ def _refs(item: dict, key: str, known: dict, where: str, *, nonempty: bool = Tru
     return refs
 
 
-def validate_report(raw: object, root: Path) -> dict:
-    if not root.resolve(strict=True).is_dir():
-        raise EvidenceError(f"project root is not a directory: {root}")
+def _validate_report_structure(raw: object) -> tuple[dict, dict]:
     report = _obj(raw, "report")
     if type(report.get("schema_version")) is not int or report["schema_version"] != 1:
         raise EvidenceError("schema_version must be integer 1")
@@ -275,11 +283,10 @@ def validate_report(raw: object, root: Path) -> dict:
         kind = _choice(source.get("kind"), {"file", "statement", "external", "execution"}, f"{source_id}.kind")
         locator = _text(source.get("locator"), f"{source_id}.locator")
         if kind == "file":
+            _locator_parts(locator)
             sha = source.get("sha256")
             if not isinstance(sha, str) or not re.fullmatch(r"[a-fA-F0-9]{64}", sha):
                 raise EvidenceError(f"{source_id}.sha256: expected 64 hexadecimal characters")
-            if fingerprint(project_file(root, locator)) != sha.lower():
-                raise EvidenceError(f"{source_id}: file fingerprint changed: {locator}; inspect the change before refreshing evidence")
         else:
             _date(source.get("observed_at"), f"{source_id}.observed_at")
 
@@ -325,8 +332,61 @@ def validate_report(raw: object, root: Path) -> dict:
     expected = "needs-action" if known_failure else "insufficient-evidence" if missing_evidence else "ready"
     if verdict != expected:
         raise EvidenceError(f"review.verdict is {verdict}; report states require {expected}")
-    return {"verdict": expected, "sources": len(sources), "requirements": len(requirements),
-            "findings": len(findings), "accepted_risks": sum(f["status"] == "accepted" for f in findings.values())}
+    summary = {"verdict": expected, "sources": len(sources), "requirements": len(requirements),
+               "findings": len(findings), "accepted_risks": sum(f["status"] == "accepted" for f in findings.values())}
+    return report, summary
+
+
+def _file_is_current(root: Path, source: dict) -> bool:
+    return fingerprint(project_file(root, source["locator"])) == source["sha256"].lower()
+
+
+def validate_report(raw: object, root: Path) -> dict:
+    base = _project_root(root)
+    report, summary = _validate_report_structure(raw)
+    for source in report["sources"]:
+        if source["kind"] == "file" and not _file_is_current(base, source):
+            raise EvidenceError(f"{source['id']}: file fingerprint changed: {source['locator']}; inspect the change before refreshing evidence")
+    return summary
+
+
+def recheck_report(raw: object, root: Path) -> dict:
+    """Show which recorded decisions need inspection without refreshing the report."""
+    base = _project_root(root)
+    report, summary = _validate_report_structure(raw)
+    file_sources = []
+    non_file_source_ids = []
+    stale = set()
+    for source in report["sources"]:
+        source_id = source["id"]
+        if source["kind"] != "file":
+            non_file_source_ids.append(source_id)
+            continue
+        item = {"id": source_id, "locator": source["locator"]}
+        try:
+            status = "current" if _file_is_current(base, source) else "changed"
+        except (OSError, ValueError, RuntimeError) as error:
+            status = "missing" if isinstance(error, FileNotFoundError) else "unavailable"
+            item["detail"] = str(error) if isinstance(error, EvidenceError) else type(error).__name__
+        if status != "current":
+            stale.add(source_id)
+        file_sources.append({**item, "status": status})
+
+    affected_requirements = [item["id"] for item in report["requirements"]
+                             if stale.intersection(item["source_ids"])]
+    affected_requirement_ids = set(affected_requirements)
+    return {
+        "recorded_verdict": summary["verdict"],
+        "file_sources": file_sources,
+        "non_file_source_ids": non_file_source_ids,
+        "affected_requirement_ids": affected_requirements,
+        "affected_finding_ids": [item["id"] for item in report["findings"]
+                                 if stale.intersection(item["source_ids"])
+                                 or stale.intersection(item.get("acceptance_source_ids", []))
+                                 or affected_requirement_ids.intersection(item["requirement_ids"])],
+        "affected_check_ids": [item["id"] for item in report["checks"]
+                               if stale.intersection(item["source_ids"])],
+    }
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -340,6 +400,9 @@ def main(argv: list[str] | None = None) -> int:
     check = sub.add_parser("check", help="validate a report and check local file fingerprints")
     check.add_argument("report", type=Path)
     check.add_argument("--root", type=Path, required=True)
+    recheck = sub.add_parser("recheck", help="list changed or unavailable file evidence and affected record IDs")
+    recheck.add_argument("report", type=Path)
+    recheck.add_argument("--root", type=Path, required=True)
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
@@ -352,10 +415,12 @@ def main(argv: list[str] | None = None) -> int:
                 raise EvidenceError("snapshot output must differ from its evidence inputs")
             write_snapshot(args.out, result, force=args.force)
             print(f"Captured {len(result['sources'])} file fingerprint(s): {args.out}")
-        else:
+        elif args.command == "check":
             summary = validate_report(load_report(args.report), args.root)
             print(json.dumps(summary, sort_keys=True))
             print("Structure and file freshness checked; semantic truth and completeness were not checked.")
+        else:
+            print(json.dumps(recheck_report(load_report(args.report), args.root), indent=2))
         return 0
     except (EvidenceError, OSError, ValueError, RecursionError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

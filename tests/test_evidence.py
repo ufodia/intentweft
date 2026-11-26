@@ -73,6 +73,67 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(evidence.EvidenceError, "fingerprint changed"):
             evidence.validate_report(self.report, self.root)
 
+    def test_recheck_maps_all_stale_files_to_affected_records_without_writing(self):
+        for name in ("acceptance.md", "unrelated.md", "runner.log"):
+            (self.root / name).write_text("Original fixture evidence\n", encoding="utf-8")
+        self.report["sources"] = evidence.capture(
+            self.root, ["policy.md", "acceptance.md", "unrelated.md", "runner.log"]
+        )["sources"]
+        self.report["sources"].append({"id": "S5", "kind": "statement", "locator": "Synthetic decision",
+                                       "observed_at": "2026-11-12"})
+        self.report["requirements"].append({"id": "R2", "text": "Unrelated rule", "source_ids": ["S3"],
+                                            "status": "met"})
+        self.report["checks"].append({"id": "C2", "description": "Read runtime log", "status": "passed",
+                                      "source_ids": ["S4"], "detail": "Synthetic log"})
+        for finding_id, requirement, status in (("F1", "R1", "resolved"),
+                                                ("F2", "R2", "accepted"),
+                                                ("F3", "R2", "resolved")):
+            finding = {"id": finding_id, "title": "Fixture finding", "scenario": "Fixture scenario",
+                       "impact": "Fixture impact", "action": "Inspect", "verification": "Repeat fixture",
+                       "source_ids": ["S5"], "requirement_ids": [requirement], "status": status,
+                       "severity": "medium", "confidence": "confirmed"}
+            if status == "accepted":
+                finding["acceptance_source_ids"] = ["S2"]
+            self.report["findings"].append(finding)
+        report_path = self.root / "review.json"
+        original = json.dumps(self.report).encode("utf-8")
+        report_path.write_bytes(original)
+        (self.root / "policy.md").write_text("Changed fixture evidence\n", encoding="utf-8")
+        (self.root / "acceptance.md").unlink()
+        (self.root / "runner.log").unlink()
+        (self.root / "runner.log").mkdir()
+
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            self.assertEqual(evidence.main(["recheck", str(report_path), "--root", str(self.root)]), 0)
+        output = json.loads(stdout.getvalue())
+        self.assertEqual({item["id"]: item["status"] for item in output["file_sources"]},
+                         {"S1": "changed", "S2": "missing", "S3": "current", "S4": "unavailable"})
+        self.assertEqual(output["recorded_verdict"], "ready")
+        self.assertEqual(output["affected_requirement_ids"], ["R1"])
+        self.assertEqual(output["affected_finding_ids"], ["F1", "F2"])
+        self.assertEqual(output["affected_check_ids"], ["C1", "C2"])
+        self.assertEqual(output["non_file_source_ids"], ["S5"])
+        self.assertEqual(report_path.read_bytes(), original)
+        self.assertNotIn("Changed fixture evidence", stdout.getvalue())
+        with self.assertRaisesRegex(evidence.EvidenceError, "fingerprint changed"):
+            evidence.validate_report(self.report, self.root)
+
+    def test_recheck_rejects_unsafe_locators_or_bad_references_before_reading_files(self):
+        for mutation in (
+            {"id": "S2", "kind": "file", "locator": "../private.md", "sha256": "0" * 64},
+            None,
+        ):
+            with self.subTest(mutation=mutation), patch.object(evidence, "fingerprint") as fingerprint:
+                report = copy.deepcopy(self.report)
+                if mutation:
+                    report["sources"].append(mutation)
+                else:
+                    report["checks"][0]["source_ids"] = ["S2"]
+                with self.assertRaises(evidence.EvidenceError):
+                    evidence.recheck_report(report, self.root)
+                fingerprint.assert_not_called()
+
     def test_traversal_and_absolute_paths_rejected(self):
         for locator in ("../policy.md", "folder/../policy.md", str(self.root / "policy.md"), "C:\\secrets.txt", "\\\\server\\share\\secrets", "/etc/passwd", "policy.md:stream"):
             with self.subTest(locator=locator), self.assertRaises(evidence.EvidenceError):
