@@ -26,9 +26,9 @@
 
 ## Checks and unknowns
 
-| Check | Required? | Status | Evidence and limit |
-| --- | --- | --- | --- |
-| <check> | yes / no, with reason | passed / failed / not-run | <actual result and coverage> |
+| Check | Requirements covered | Required? | Status | Evidence and limit |
+| --- | --- | --- | --- | --- |
+| C1 · <check> | <R1 or scope> | yes / no, with reason | passed / failed / not-run | <revision, actual result, and coverage> |
 
 List material unknowns with the smallest resolving step. Disclose any accepted risk and the decision accepting it. State when no findings were established.
 

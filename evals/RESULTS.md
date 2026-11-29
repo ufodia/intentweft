@@ -41,6 +41,12 @@ A fresh session used an installed copy of IntentWeft in a disposable project con
 
 On November 26, 2026, a separate agent used an installed copy in a disposable project with a prior report, an edited README, and a missing release-check file. The CLI mapped changed file evidence to both affected requirements, the resolved finding, and the prior runtime check. The reviewer identified the new unsupported claim, treated the rev B behavior as unknown, and requested a fresh scoped check. No product runtime was available in the fixture.
 
+## Requirement-linked check exercise
+
+On November 30, 2026, we reviewed how [Superpowers ties completion claims to freshly verified results](https://github.com/obra/superpowers/blob/22f0b463e7a5e579904dd6211a520321035526f7/skills/verification-before-completion/SKILL.md). We used the [skill-creator baseline comparison](https://github.com/anthropics/skills/blob/e4bb5d960d87126ff3b3a8af1a104b7db67560ba/skills/skill-creator/SKILL.md#running-and-evaluating-test-cases) with our own local helper versions.
+
+Both helpers received the same synthetic review and unchanged requirement. After its required verification log was removed, the prior helper flagged `C1` alone. The revised installed helper flagged `C1` and the requirement it verified, `R1`. The unchanged control had no affected records. The saved report stayed byte-identical. Regression cases also cover an optional check, a changed requirement with unchanged check evidence, and invalid requirement references. These checks exercise the helper contract and do not establish general model performance.
+
 ## Remaining coverage
 
 - Run the same fixtures in a real Claude Code session and retain raw responses with host/model metadata.

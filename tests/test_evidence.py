@@ -134,6 +134,44 @@ class EvidenceTests(unittest.TestCase):
                     evidence.recheck_report(report, self.root)
                 fingerprint.assert_not_called()
 
+    def test_recheck_associations_connect_required_evidence_and_changed_requirements(self):
+        (self.root / "verification.log").write_text("Required fixture passed\n", encoding="utf-8")
+        (self.root / "extra.log").write_text("Optional fixture passed\n", encoding="utf-8")
+        (self.root / "unrelated.md").write_text("Separate requirement\n", encoding="utf-8")
+        self.report["sources"] = evidence.capture(
+            self.root, ["policy.md", "verification.log", "extra.log", "unrelated.md"]
+        )["sources"]
+        self.report["requirements"].append({"id": "R2", "text": "Separate requirement",
+                                            "source_ids": ["S4"], "status": "met"})
+        required_check = self.report["checks"][0]
+        required_check.update(source_ids=["S2"], requirement_ids=["R1"])
+        self.report["checks"].append({"id": "C2", "description": "Cross-platform follow-up",
+                                      "status": "passed", "required": False, "source_ids": ["S3"],
+                                      "detail": "Optional fixture", "requirement_ids": ["R2"]})
+        clean = evidence.recheck_report(self.report, self.root)
+        self.assertEqual(clean["affected_requirement_ids"], [])
+        self.assertEqual(clean["affected_check_ids"], [])
+
+        (self.root / "verification.log").unlink()
+        (self.root / "extra.log").unlink()
+        missing = evidence.recheck_report(self.report, self.root)
+        self.assertEqual(missing["affected_requirement_ids"], ["R1"])
+        self.assertEqual(missing["affected_check_ids"], ["C1", "C2"])
+
+        (self.root / "verification.log").write_text("Required fixture passed\n", encoding="utf-8")
+        (self.root / "extra.log").write_text("Optional fixture passed\n", encoding="utf-8")
+        (self.root / "policy.md").write_text("New retention requirement\n", encoding="utf-8")
+        changed = evidence.recheck_report(self.report, self.root)
+        self.assertEqual(changed["affected_requirement_ids"], ["R1"])
+        self.assertEqual(changed["affected_check_ids"], ["C1"])
+
+    def test_check_requirement_associations_validate_supplied_ids(self):
+        for links in ([], ["R2"], ["R1", "R1"]):
+            with self.subTest(links=links):
+                self.report["checks"][0]["requirement_ids"] = links
+                with self.assertRaisesRegex(evidence.EvidenceError, "C1.requirement_ids"):
+                    evidence.validate_report(self.report, self.root)
+
     def test_traversal_and_absolute_paths_rejected(self):
         for locator in ("../policy.md", "folder/../policy.md", str(self.root / "policy.md"), "C:\\secrets.txt", "\\\\server\\share\\secrets", "/etc/passwd", "policy.md:stream"):
             with self.subTest(locator=locator), self.assertRaises(evidence.EvidenceError):

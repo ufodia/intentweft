@@ -12,7 +12,7 @@ Use Markdown for the human decision. Add JSON when machine-checkable references 
 | `requirements` | Active requirement IDs, text, source IDs, and status |
 | `findings` | ID, nonempty `title`, `requirement_ids`, `source_ids`, severity, confidence, status, scenario, impact, action, verification; `acceptance_source_ids` when accepted |
 | `unknowns` | ID, question, boolean `blocking`, and `next_step` |
-| `checks` | ID, description, status, source IDs, detail, and optional boolean `required` (defaults to `true`) |
+| `checks` | ID, description, status, source IDs, detail, optional `requirement_ids`, and optional boolean `required` (defaults to `true`) |
 | `next_actions` | Nonempty action strings, or an empty list when none remain |
 
 All lists must be present; findings, unknowns, checks, and next_actions may be empty. At least one source and one requirement are required. Keep IDs unique across the report. All referenced IDs must exist. Use nonempty source references for requirements and findings; a check may have none only if `not-run`.
@@ -32,6 +32,8 @@ Use requirement status `met`, `unmet`, or `unknown`; finding status `open`, `res
 For an `accepted` finding, provide a nonempty `acceptance_source_ids` list identifying the specific decision accepting the risk. These references must resolve to sources of kind `file`, `statement`, or `external`; an execution result cannot establish acceptance. The helper validates the references and source kinds, not the decision's authenticity, scope, or authority. Cite the relevant decision anchor in the finding narrative. Risk acceptance does not change an unmet requirement to met.
 
 A check is required unless it explicitly sets `"required": false`. A required check with status `not-run` leaves readiness unestablished. Use an optional check only when it is unnecessary to establish the scoped requirements, and explain that limit in `detail`. An optional check that did not run cannot be used as evidence that a requirement is met. Any failed check retained in the scoped report requires action, even if optional.
+
+Use `requirement_ids` to link a check to the active requirements it verifies. When present, the list must contain at least one existing requirement ID with each ID listed once. Omit the field for a check with no specific requirement link. For a retained runtime log, cite its file record on the check and record the exact revision and observed result in `detail` or an execution source. The link records which outcome the check exercises.
 
 ## Complete finding example
 
@@ -69,7 +71,7 @@ This synthetic report demonstrates every required finding field. `S1` supplies t
   ],
   "unknowns": [],
   "checks": [
-    {"id": "C1", "description": "Run the synthetic retention fixture", "status": "failed", "source_ids": ["S2"], "required": true, "detail": "The retained synthetic log reports that the 31-day-old record remained; coverage is limited to this fixture."}
+    {"id": "C1", "description": "Run the synthetic retention fixture", "status": "failed", "source_ids": ["S2"], "requirement_ids": ["R1"], "required": true, "detail": "The retained synthetic log reports that the 31-day-old record remained; coverage is limited to this fixture."}
   ],
   "next_actions": ["Fix the deletion path and rerun the retention fixture"]
 }
@@ -108,7 +110,7 @@ Read the report verdict separately from the exit status. Successful validation e
 
 ### Recheck a prior report
 
-`recheck` validates the prior report's structure and compares each declared file under the supplied project root. It reports `current`, `changed`, `missing`, or `unavailable` separately and lists affected requirement, finding, and check IDs. A finding is selected when its own evidence, its risk-acceptance evidence, or one of its linked requirements references a changed or unavailable file. A check is selected from its own source references. Non-file source IDs are listed for separate review. The result carries the `recorded_verdict` from the prior report and leaves the original report and project files untouched.
+`recheck` validates the prior report's structure and compares each declared file under the supplied project root. It reports `current`, `changed`, `missing`, or `unavailable` separately and lists affected records. A requirement is selected when its own sources or the sources of a linked required check change or become unavailable. A check is selected when its own sources or the direct sources of a requirement it covers change or become unavailable. A finding is selected when its evidence, risk-acceptance evidence, or a linked requirement is affected. Non-file sources are listed for separate review. The result carries the `recorded_verdict` from the prior report and leaves the original report and project files untouched.
 
 Use these IDs to prioritize inspection, then compare the relevant source and execution context before changing any requirement or verdict. Refresh dates and hashes only after that inspection. Use `check` for the final updated report. Reports with only non-file sources return an empty file comparison.
 

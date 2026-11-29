@@ -319,6 +319,8 @@ def _validate_report_structure(raw: object) -> tuple[dict, dict]:
         if type(check.get("required", True)) is not bool:
             raise EvidenceError(f"{check_id}.required: expected a boolean")
         _refs(check, "source_ids", sources, check_id, nonempty=status != "not-run")
+        if "requirement_ids" in check:
+            _refs(check, "requirement_ids", requirements, check_id)
 
     known_failure = (any(r["status"] == "unmet" for r in requirements.values())
                      or any(c["status"] == "failed" for c in checks.values())
@@ -372,20 +374,28 @@ def recheck_report(raw: object, root: Path) -> dict:
             stale.add(source_id)
         file_sources.append({**item, "status": status})
 
-    affected_requirements = [item["id"] for item in report["requirements"]
-                             if stale.intersection(item["source_ids"])]
-    affected_requirement_ids = set(affected_requirements)
+    directly_affected_requirements = {item["id"] for item in report["requirements"]
+                                      if stale.intersection(item["source_ids"])}
+    affected_requirements = directly_affected_requirements.copy()
+    affected_checks = []
+    for check in report["checks"]:
+        linked_requirements = check.get("requirement_ids", [])
+        evidence_changed = bool(stale.intersection(check["source_ids"]))
+        if evidence_changed or directly_affected_requirements.intersection(linked_requirements):
+            affected_checks.append(check["id"])
+        if evidence_changed and check.get("required", True):
+            affected_requirements.update(linked_requirements)
     return {
         "recorded_verdict": summary["verdict"],
         "file_sources": file_sources,
         "non_file_source_ids": non_file_source_ids,
-        "affected_requirement_ids": affected_requirements,
+        "affected_requirement_ids": [item["id"] for item in report["requirements"]
+                                     if item["id"] in affected_requirements],
         "affected_finding_ids": [item["id"] for item in report["findings"]
                                  if stale.intersection(item["source_ids"])
                                  or stale.intersection(item.get("acceptance_source_ids", []))
-                                 or affected_requirement_ids.intersection(item["requirement_ids"])],
-        "affected_check_ids": [item["id"] for item in report["checks"]
-                               if stale.intersection(item["source_ids"])],
+                                 or affected_requirements.intersection(item["requirement_ids"])],
+        "affected_check_ids": affected_checks,
     }
 
 

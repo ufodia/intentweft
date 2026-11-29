@@ -57,7 +57,7 @@ If implementation is authorized, make the smallest coherent change that satisfie
 
 For each check record `passed`, `failed`, or `not-run`, whether it is required to support the conclusion, the evidence, and the practical limit. Treat checks as required by default. When a requirement depends on a missing result, mark it `unknown`. Keep any independently established failure visible. Use an optional check only when its omission does not affect the scoped conclusion, and explain that limit. Separate static inspection from runtime behavior. A command exiting successfully supports only what the command actually checked. Reopen a finding when the evidence for its resolution becomes stale.
 
-Record a completed source inspection as a check when it can establish the requirement. Identify what you compared and what you observed. If no relevant check was performed, use `insufficient-evidence` unless the inspected material already supports `needs-action` under the verdict rules below.
+For each material completion claim, identify what would confirm it at the reviewed revision and environment. Record the assertion or comparison, the observed result, and its evidence. Link checks to the requirements they cover with `requirement_ids` in durable reports. If no relevant check was performed, use `insufficient-evidence` unless the inspected material already supports `needs-action` under the verdict rules below.
 
 Use the bundled helper when a durable report needs file freshness and structural checks:
 
