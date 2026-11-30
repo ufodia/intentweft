@@ -40,6 +40,19 @@ Keep an open finding with `unknown` confidence in the insufficient-evidence cate
 
 Treat checks as required unless their omission cannot change the scoped conclusion. A required `not-run` check blocks readiness even when other checks passed. An optional `not-run` check must state why it is outside the evidence needed for this conclusion. Any relevant failed check still requires action, including one originally described as optional. Do not relabel a necessary production check as optional merely to obtain a ready verdict.
 
+## Verify a replacement against a reference
+
+Use this procedure for a migration or replacement whose compatibility requirements depend on a working reference. Identify where the requirement is agreement with that reference and where a product promise or invariant needs its own check. A known old defect can recur in the replacement.
+
+1. Record the exact reference and candidate builds, the environment or fixture versions that affect the outcome, and the comparison code or rule. Name required paths, input groups, and allowed differences before seeing results. Save separate evidence for a moving reference when its revision changes.
+2. Qualify the comparison with two disposable controls. One pair should agree. In the other, change one requirement-relevant value and verify that the comparator reports the difference at the intended step. If an ignored field or tolerance hides the control, revise the comparison before interpreting matches.
+3. Replay the same safe input and starting state. When a dependency varies, replay one authorized synthetic or recorded reply into both paths and compare what each path sent to that dependency separately when it matters. Compare durable effects such as file creation, delivery, or ledger entries at their destination using isolated test storage. Separate live traffic, access, and mutating actions from the verification request.
+4. For each required group, report eligible pairs, matches, mismatches, skipped pairs, and errors. Give the reason for each exclusion and point to the first meaningful divergence. Recheck downstream after correcting an earlier mismatch. Use `not-run` or an explicit unknown for unavailable required evidence. An established violation still supports `needs-action`.
+
+For example, a replacement thumbnail exporter must preserve dimensions and create one saved record even when a job retries. Both exporters can return the same image and generate duplicate records. Compare the image properties for the agreed inputs, reject a deliberately swapped dimension in the comparison control, then count records by job ID in disposable storage. A single record on an ordinary run supports that case. A missing retry run leaves the retry requirement unknown. Two records on a retry demonstrate the violation even when the reference has the same defect.
+
+The framework is informed by the pinned [verification-methodology skill](https://github.com/magnus919/agent-skills/blob/13a9d2cf7fa17099b6cd2c620eb777d840d38734/verification-methodology/references/live-reference-verification.md) and [Anthropic's migration report](https://www.anthropic.com/research/migrating-api-to-rust).
+
 ## Scope by mode
 
 For preflight, evaluate the proposal and exposed integration points. Do not imply that unimplemented behavior ran. For review, inspect the requested diff or document and dependent paths required to assess it. For verify, revisit the actual correction and nearby regression boundaries. For handoff, preserve source provenance and next actions without re-auditing the entire project.

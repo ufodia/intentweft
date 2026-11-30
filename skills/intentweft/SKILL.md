@@ -59,6 +59,8 @@ For each check record `passed`, `failed`, or `not-run`, whether it is required t
 
 For each material completion claim, identify what would confirm it at the reviewed revision and environment. Record the assertion or comparison, the observed result, and its evidence. Link checks to the requirements they cover with `requirement_ids` in durable reports. If no relevant check was performed, use `insufficient-evidence` unless the inspected material already supports `needs-action` under the verdict rules below.
 
+When a replacement must preserve existing behavior, use [the compatibility replay procedure](references/review-protocol.md#verify-a-replacement-against-a-reference). Prove that the comparison catches a relevant mismatch and check requirements about durable effects at their own boundary.
+
 Use the bundled helper when a durable report needs file freshness and structural checks:
 
 ```text
