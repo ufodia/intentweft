@@ -19,6 +19,14 @@ Resolve explicit supersession and explain its source. If the user requests a cha
 
 Never invent line numbers, command outputs, links, dates, or exact quotations. Use a symbol or section when exact lines are unavailable. Protect credentials and personal data; minimize excerpts. For legal or financial material, report evidence gaps and source-dependent implications without promising outcomes.
 
+## Decision-critical wording in handoffs
+
+When a condition or exception changes the next action, identify the current approved source and revision. Include a short attributed excerpt only when the recipient and channel may receive it. Otherwise point to the exact passage in the restricted source. Keep the clause separate from the proposed next action and any action already observed. Check the affected action against the user's current authorization. If the controlling clause or its scope cannot be verified, leave that action pending and continue work already authorized.
+
+For example, a stale summary says to send a reconciliation report to a vendor. The user's revision 3, section 2 says “Prepare the vendor report. Share it only in the private review folder until Finance signs off.” Cite that clause in the handoff. Propose preparing the report for private review and leave vendor delivery pending Finance sign-off. Report delivery as complete only with evidence it occurred.
+
+This pattern draws on [the pinned multi-agent coordination guidance](https://github.com/magnus919/agent-skills/blob/88e8841c278b24a3070773c76ea4d591b5e034ed/multi-agent-coordination/references/communication-and-context.md#L20-L32).
+
 ## Freshness
 
 Reinspect files affected by a new diff. Hashes identify bytes; they do not authenticate their author, prove correctness, or cover unlisted files. File equality does not prove dependency, environment, database, or remote service equality. When runtime state matters, collect appropriate runtime evidence or keep that portion unknown.

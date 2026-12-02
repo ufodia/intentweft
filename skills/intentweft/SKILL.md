@@ -84,4 +84,4 @@ Follow with the highest-impact findings, exact evidence, fixes, checks performed
 
 For a durable record, use [review-template.md](assets/review-template.md), optionally paired with the JSON format. Make artifact creation proportional to the task. Do not copy private source contents into a public issue or repository.
 
-For handoffs, include the goal, revision, relevant file anchors, active requirements, decisions and their origins, unresolved findings, actual checks, accepted risks, and the next executable step. Say which evidence the next agent must refresh. Do not imply automatic monitoring, shared model memory, or guaranteed detection.
+For handoffs, include the goal, revision, relevant file anchors, active requirements, decisions and their origins, unresolved findings, actual checks, accepted risks, and the next executable step. [Preserve the exact clause](references/evidence-rules.md#decision-critical-wording-in-handoffs) when its wording changes what the recipient can do. Say which evidence the next agent must refresh. Do not imply automatic monitoring, shared model memory, or guaranteed detection.
