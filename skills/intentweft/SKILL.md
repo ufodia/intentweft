@@ -24,6 +24,8 @@ Default to review when the user asks for an assessment. Implement fixes only whe
 
 Start with the current user request and applicable project instructions. Read only the relevant requirements, implementation paths, configuration, tests, and decision records. Follow a failing path far enough to establish its cause. Avoid broad unrelated audits.
 
+For local Git changes, [identify the requested snapshot](references/review-protocol.md#choose-the-git-snapshot) before collecting findings. The proposed commit and the working tree can contain different changes.
+
 Read [evidence-rules.md](references/evidence-rules.md) for authority conflicts, source anchors, freshness, and trust boundaries. Preserve these distinctions:
 
 - **Requirement:** an intended outcome or constraint, with an identifiable origin.

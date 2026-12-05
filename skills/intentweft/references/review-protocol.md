@@ -58,3 +58,13 @@ The framework is informed by the pinned [verification-methodology skill](https:/
 For preflight, evaluate the proposal and exposed integration points. Do not imply that unimplemented behavior ran. For review, inspect the requested diff or document and dependent paths required to assess it. For verify, revisit the actual correction and nearby regression boundaries. For handoff, preserve source provenance and next actions without re-auditing the entire project.
 
 Stop broadening when each material requirement has evidence or an explicit unknown, findings have actionable resolution steps, and remaining access limits are stated. Expand only where a discovered dependency changes the conclusion.
+
+### Choose the Git snapshot
+
+Start with the target the user named. For a commit range or pull request, identify the base and target revisions. For a proposed commit, check the staged patch with `git diff --cached`. For a review of current work, inventory the authorized paths with `git status --short --untracked-files=all`. Check the staged patch with `git diff --cached`, the unstaged patch with `git diff`, and relevant untracked files by reading them directly. Stay within the requested scope and inspect ignored files only when specifically authorized and relevant.
+
+If both the index and working tree change the same file, attach findings to the version that contains the behavior. Record the base and the inspected states. For index evidence, cite the staged blob or retain the inspected command output as an execution source. A working-tree fingerprint describes the bytes on disk.
+
+For example, the committed export configuration sets three retry attempts. The index changes it to zero and an unstaged edit restores three. A combined `git diff HEAD` shows neither edit. A proposed-commit review catches the indexed value. A current-work review also checks an untracked retry configuration for the new export route if that file belongs to the change.
+
+This check was informed by the [code-review working-tree update](https://github.com/mattpocock/skills/commit/793bb190af8077b579b3d0e1b6dcfc5f41c21f6f).
