@@ -53,6 +53,16 @@ For example, a replacement thumbnail exporter must preserve dimensions and creat
 
 The framework is informed by the pinned [verification-methodology skill](https://github.com/magnus919/agent-skills/blob/13a9d2cf7fa17099b6cd2c620eb777d840d38734/verification-methodology/references/live-reference-verification.md) and [Anthropic's migration report](https://www.anthropic.com/research/migrating-api-to-rust).
 
+## Verify the effect of a scheduled job
+
+Identify the schedule, job revision, effect required by policy, and furthest destination you can inspect. For an authorized replay, use the normal scheduled entry point, synthetic data, and an isolated destination. Confirm the destination before starting and fix the clock if timing changes eligibility. Derive the expected destinations and counts from the approved policy and fixture independently of the job's output.
+
+Check the preview for visible content, the run receipt for execution, and the destination records for the required effect. Where identity or count matters, compare both. An observed discrepancy fails the effect check. If the destination is unavailable, mark the effect check `not-run` and its requirement `unknown`. In a read-only review, use existing authorized evidence and record which boundary it reaches.
+
+For example, a scheduled digest should go to two opted-in teams once each. The scheduler succeeds and the preview renders. The test destination shows one copy for the first team and one for an opted-out team, so the count matches while delivery eligibility fails. Check the same fixture after a repair and confirm that both opted-in teams still receive one copy each in the test destination.
+
+This procedure was informed by the [scheduled verification example](https://github.com/magnus919/agent-skills/blob/987cb938b3872d93393bf16eee5d7400f932e3de/verification-methodology/references/evidence-standards.md#worked-example-a-scheduled-reminder-dry-run).
+
 ## Scope by mode
 
 For preflight, evaluate the proposal and exposed integration points. Do not imply that unimplemented behavior ran. For review, inspect the requested diff or document and dependent paths required to assess it. For verify, revisit the actual correction and nearby regression boundaries. For handoff, preserve source provenance and next actions without re-auditing the entire project.
