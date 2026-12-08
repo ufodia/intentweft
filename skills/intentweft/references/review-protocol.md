@@ -63,6 +63,16 @@ For example, a scheduled digest should go to two opted-in teams once each. The s
 
 This procedure was informed by the [scheduled verification example](https://github.com/magnus919/agent-skills/blob/987cb938b3872d93393bf16eee5d7400f932e3de/verification-methodology/references/evidence-standards.md#worked-example-a-scheduled-reminder-dry-run).
 
+## Check a tracked build output
+
+Trace the packaging or delivery entry point to the exact artifact users will receive. Include that artifact in the review when its behavior matters, even if its path is absent from the diff. Record the candidate snapshot, generation inputs, and relevant toolchain. Use the authorized build procedure to regenerate into a disposable location while preserving the reviewed artifact.
+
+For deterministic output, compare the regenerated and delivered bytes or hashes before omitting a generated diff from manual inspection. Review the relevant inputs, generation rules, and packaging separately. For variable output, identify the expected variance and check the required content or behavior on the deliverable itself. When the necessary comparison cannot run, leave that criterion unverified.
+
+For example, the release packages an offline appointments page. The policy changed the booking window from 30 days to 12. The tracked page is unchanged and still displays 30. A clean build from the candidate inputs produces a 12-day page, exposing a delivery mismatch even though the source change is correct.
+
+This check was informed by [gstack's generated-artifact verification](https://github.com/garrytan/gstack/commit/1463be9bdaca5e9c7f9123bf0901f97de93819a5).
+
 ## Scope by mode
 
 For preflight, evaluate the proposal and exposed integration points. Do not imply that unimplemented behavior ran. For review, inspect the requested diff or document and dependent paths required to assess it. For verify, revisit the actual correction and nearby regression boundaries. For handoff, preserve source provenance and next actions without re-auditing the entire project.

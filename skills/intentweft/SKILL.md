@@ -65,6 +65,8 @@ When a replacement must preserve existing behavior, use [the compatibility repla
 
 When a scheduled job must produce or deliver something, [verify the scheduled run and its destination](references/review-protocol.md#verify-the-effect-of-a-scheduled-job).
 
+When the reviewed delivery uses a tracked build output, [check the artifact that will ship](references/review-protocol.md#check-a-tracked-build-output).
+
 Use the bundled helper when a durable report needs file freshness and structural checks:
 
 ```text
