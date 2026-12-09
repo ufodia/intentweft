@@ -40,6 +40,8 @@ Keep an open finding with `unknown` confidence in the insufficient-evidence cate
 
 Treat checks as required unless their omission cannot change the scoped conclusion. A required `not-run` check blocks readiness even when other checks passed. An optional `not-run` check must state why it is outside the evidence needed for this conclusion. Any relevant failed check still requires action, including one originally described as optional. Do not relabel a necessary production check as optional merely to obtain a ready verdict.
 
+When a required test moves or is removed, trace its active invocation through scripts, task targets, or workflows, including callers outside the diff. Resolve the working directory and test selector. When authorized, run the affected entry point and check which cases actually executed. Record a confirmed dangling path as a finding. If a test was replaced, check that the caller reaches the replacement and that the replacement still exercises the requirement. Keep configuration validation and unrelated suite results scoped to what they checked. [Gstack's test-runner reference check](https://github.com/garrytan/gstack/commit/7d9e9d6b0aa59fbf57486e671e243f8534232026)
+
 ## Verify a replacement against a reference
 
 Use this procedure for a migration or replacement whose compatibility requirements depend on a working reference. Identify where the requirement is agreement with that reference and where a product promise or invariant needs its own check. A known old defect can recur in the replacement.
