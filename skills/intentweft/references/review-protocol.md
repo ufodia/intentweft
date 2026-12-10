@@ -42,6 +42,8 @@ Treat checks as required unless their omission cannot change the scoped conclusi
 
 When a required test moves or is removed, trace its active invocation through scripts, task targets, or workflows, including callers outside the diff. Resolve the working directory and test selector. When authorized, run the affected entry point and check which cases actually executed. Record a confirmed dangling path as a finding. If a test was replaced, check that the caller reaches the replacement and that the replacement still exercises the requirement. Keep configuration validation and unrelated suite results scoped to what they checked. [Gstack's test-runner reference check](https://github.com/garrytan/gstack/commit/7d9e9d6b0aa59fbf57486e671e243f8534232026)
 
+When a test is decisive and its ability to catch a concrete requirement failure is unclear, replay it against known-good behavior and one deliberate requirement violation in a disposable fixture. Keep the test invocation and the relevant setup fixed. Verify that the targeted assertion passes for the good case and fails for the intended violation. A setup error, unrelated crash, or missing assertion leaves its sensitivity unverified. If the violating control passes, record a gap in test coverage and assess the actual candidate with its own evidence. [Gstack's targeted test coverage check](https://github.com/garrytan/gstack/commit/e29d8e457d9c2267f433fef2b63363c408e0bd4f)
+
 ## Verify a replacement against a reference
 
 Use this procedure for a migration or replacement whose compatibility requirements depend on a working reference. Identify where the requirement is agreement with that reference and where a product promise or invariant needs its own check. A known old defect can recur in the replacement.
