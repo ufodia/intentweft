@@ -46,6 +46,7 @@ A useful review connects the original goal to evidence and to a decision someone
 - **Practical next steps:** each material finding names its trigger, impact, correction, and verification.
 - **Honest results:** the report says what was inspected, which checks actually ran, and what remains unknown.
 - **Optional report helpers:** a Markdown template, a structured JSON format, and a Python helper for file fingerprints and report consistency.
+- [Edge and serverless reviews](skills/intentweft/references/edge-and-serverless.md) trace route placement, data consistency, cache variants and retry effects. The [offline comparison](skills/intentweft/scripts/compare_routes.py) groups paired timing samples by region, start state and cache result, retaining errors and missing observations.
 - **Portable packaging:** one skill source and a local installer for Codex, Claude Code, or both.
 
 The bundled installer and helper scripts need no API key, server, or third-party Python package.

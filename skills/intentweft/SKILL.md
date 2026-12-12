@@ -1,6 +1,6 @@
 ---
 name: intentweft
-description: "Review changes against project intent, constraints, and evidence. Use for preflight reviews, conflicting requirements, code/document drift, unsupported claims, release decisions, or Codex/Claude handoffs. Produce source-linked findings, actionable fixes, and explicit verification limits."
+description: "Review changes against project intent, constraints, and evidence. Use for preflight reviews, edge or serverless architecture decisions, conflicting requirements, code/document drift, unsupported claims, release decisions, or Codex/Claude handoffs. Produce source-linked findings, actionable fixes, and explicit verification limits."
 ---
 
 # IntentWeft
@@ -40,6 +40,8 @@ Record source locations precisely: file plus lines or symbol and revision, docum
 ## 3. Build a small review contract
 
 Translate the outcome into observable requirements. Assign stable IDs such as `R1`, `S1`, and `F1` only when they improve traceability. Define what would satisfy each requirement and mark it `met`, `unmet`, or `unknown`.
+
+For edge or serverless routes, [trace the user action through the data layer](references/edge-and-serverless.md). Compare placement, cache correctness and latency by client region and runtime state. Use the offline comparison when matched timings are available.
 
 Include only relevant constraints: permissions, data lifecycle, payments, compatibility, operations, scheduling, or substantiation of claims. Do not invent regulations, user preferences, or risk categories to fill a checklist. Verify current official sources when a conclusion depends on changing external rules; if access is unavailable, mark that conclusion unverified.
 

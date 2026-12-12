@@ -1,0 +1,24 @@
+case_id,route,client_region,start,cache,baseline_ms,candidate_ms
+01,GET /catalog,eu,warm,miss,90,80
+02,GET /catalog,eu,warm,miss,91,81
+03,GET /catalog,eu,warm,miss,92,82
+04,GET /catalog,eu,warm,miss,93,83
+05,GET /catalog,eu,warm,miss,94,84
+06,GET /catalog,eu,warm,miss,95,85
+07,GET /catalog,eu,warm,miss,96,86
+08,GET /catalog,eu,warm,miss,97,87
+09,GET /catalog,eu,warm,miss,98,88
+10,GET /catalog,eu,warm,miss,99,89
+11,GET /catalog,eu,warm,miss,100,90
+12,GET /catalog,eu,warm,miss,101,91
+13,GET /catalog,eu,warm,miss,102,92
+14,GET /catalog,eu,warm,miss,103,93
+15,GET /catalog,eu,warm,miss,104,94
+16,GET /catalog,eu,warm,miss,105,95
+17,GET /catalog,eu,warm,miss,106,96
+18,GET /catalog,eu,warm,miss,107,97
+19,GET /catalog,eu,warm,miss,108,240
+20,GET /catalog,eu,warm,miss,109,241
+21,GET /catalog,eu,cold,miss,180,timeout
+22,GET /catalog,eu,none,hit,25,23
+23,GET /catalog,apac,warm,miss,270,missing
