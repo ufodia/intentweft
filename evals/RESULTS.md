@@ -47,6 +47,12 @@ On November 30, 2026, we reviewed how [Superpowers ties completion claims to fre
 
 Both helpers received the same synthetic review and unchanged requirement. After its required verification log was removed, the prior helper flagged `C1` alone. The revised installed helper flagged `C1` and the requirement it verified, `R1`. The unchanged control had no affected records. The saved report stayed byte-identical. Regression cases also cover an optional check, a changed requirement with unchanged check evidence, and invalid requirement references. These checks exercise the helper contract and do not establish general model performance.
 
+## Competing events exercise
+
+On December 14, 2026, two fresh Codex sessions on Windows each reviewed one isolated room fixture using the prompt in [the evaluation procedure](README.md). The host did not report an exact model build. Both reviewers ran in-memory Python checks with bytecode writes disabled.
+
+The Cedar reviewer reported **needs action**. Cleanup before the handover passed. Cleanup after the handover removed B at minute 5 and allowed a third guest at minute 6. The Maple reviewer reported **ready within scope** after checking both orders and delayed cleanup. The reviewers had no access to each other's answers in the supplied context. This exercise covers the two module contracts only.
+
 ## Remaining coverage
 
 - Run the same fixtures in a real Claude Code session and retain raw responses with host/model metadata.

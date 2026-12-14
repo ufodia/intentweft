@@ -65,6 +65,8 @@ For each material completion claim, identify what would confirm it at the review
 
 When a replacement must preserve existing behavior, use [the compatibility replay procedure](references/review-protocol.md#verify-a-replacement-against-a-reference). Prove that the comparison catches a relevant mismatch and check requirements about durable effects at their own boundary.
 
+When timing or event order can change a result, [replay the competing events](references/review-protocol.md#replay-competing-events) and inspect intermediate outcomes.
+
 When a scheduled job must produce or deliver something, [verify the scheduled run and its destination](references/review-protocol.md#verify-the-effect-of-a-scheduled-job).
 
 When the reviewed delivery uses a tracked build output, [check the artifact that will ship](references/review-protocol.md#check-a-tracked-build-output).

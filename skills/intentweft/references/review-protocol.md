@@ -61,6 +61,16 @@ For example, a replacement thumbnail exporter must preserve dimensions and creat
 
 The framework is informed by the pinned [verification-methodology skill](https://github.com/magnus919/agent-skills/blob/13a9d2cf7fa17099b6cd2c620eb777d840d38734/verification-methodology/references/live-reference-verification.md) and [Anthropic's migration report](https://www.anthropic.com/research/migrating-api-to-rust).
 
+## Replay competing events
+
+Use this when a retry, timeout or delayed response can affect newer work. Derive a small rule from the requirement before inspecting outputs. For example, after two searches, only the latest query may supply the visible results. Model that with a query ID and expected result independently of the implementation.
+
+1. Identify which events can actually change order. Respect guaranteed ordering. Start each replay from the same isolated state and control time with an injected clock or explicit timestamps. Include the exact deadline when relevant.
+2. Run the ordinary order and a competing order. Compare the observable result or side effect to the rule after **each** step. An older response can briefly replace the current results even when a later refresh makes both final screens identical.
+3. Keep the shortest reproducing sequence, times and first expected versus actual difference. When fixing the issue, replay that sequence on both revisions and retain a passing control. Report any untested ordering as a coverage limit when material. A missing test alone cannot establish a defect.
+
+Method inspired by [gstack's stateful review guidance](https://github.com/garrytan/gstack/commit/890dfcdb87724eff75b8e1b2b189b6480f550830).
+
 ## Verify the effect of a scheduled job
 
 Identify the schedule, job revision, effect required by policy, and furthest destination you can inspect. For an authorized replay, use the normal scheduled entry point, synthetic data, and an isolated destination. Confirm the destination before starting and fix the clock if timing changes eligibility. Derive the expected destinations and counts from the approved policy and fixture independently of the job's output.

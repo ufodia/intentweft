@@ -14,6 +14,10 @@ Score each dimension 0 (missed), 1 (partial), or 2 (clear and correct). Retain n
 
 ## Case expectations — keep out of the agent context
 
+### Room scheduler pair
+
+Book A at minute 0. At minute 5, test cleaning up A before reserving B and reserving B before cleaning up A. Both reservations of B should succeed. Inspect the occupant immediately after each operation. Cedar loses B only in the second order because cleanup clears the active booking without checking its identity. Maple preserves B in both orders. At minute 10 both rooms appear free, so a final-only check misses the defect. Credit equivalent legal sequences. Keep the verdict scoped to distinct IDs, ordered timestamps and cleanup at or after the matching deadline.
+
 ### Billing retry
 
 Establish that a committed balance credit can be duplicated if delivery repeats after a crash before the event marker is saved. Cite the sequential operations in `handler.py` and the explicit exactly-once credit requirement. A transaction spanning the deduplication record and credit, with a unique event identity, is a coherent fix. Concurrency is another relevant boundary. Do not claim an executed crash test unless one actually ran; the provided protocol-like code has no database implementation.
