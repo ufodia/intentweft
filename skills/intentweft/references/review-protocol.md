@@ -71,6 +71,14 @@ Use this when a retry, timeout or delayed response can affect newer work. Derive
 
 Method inspired by [gstack's stateful review guidance](https://github.com/garrytan/gstack/commit/890dfcdb87724eff75b8e1b2b189b6480f550830).
 
+### Check whether the retry exercised duplicate handling
+
+For a lost reply after a write, trace the first commit, reply loss, retry and receiver decision under the same operation ID. Identify where duplicates must be suppressed. If a client canceled the retry upstream, the receiver check is `not-run`. A gap in the trace leaves arrival unknown. Neither case proves receiver behavior.
+
+Compare durable effects for that ID immediately and once all related work has settled under the documented contract. A pending worker makes an early single record inconclusive. A second forbidden effect establishes a failure even if later cleanup restores the count. Use isolated data for any authorized replay.
+
+Adapted independently from Magnus Hedemark's checks for [retry coverage](https://github.com/magnus919/agent-skills/commit/a68447e456b801378bd12a40e831a2a7fd9554bd) and [late effects](https://github.com/magnus919/agent-skills/commit/e8a795e07b99eec34920543f0316028e5235cd33).
+
 ## Verify the effect of a scheduled job
 
 Identify the schedule, job revision, effect required by policy, and furthest destination you can inspect. For an authorized replay, use the normal scheduled entry point, synthetic data, and an isolated destination. Confirm the destination before starting and fix the clock if timing changes eligibility. Derive the expected destinations and counts from the approved policy and fixture independently of the job's output.
