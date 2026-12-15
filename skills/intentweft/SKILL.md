@@ -1,6 +1,6 @@
 ---
 name: intentweft
-description: "Review changes against project intent, constraints, and evidence. Use for preflight reviews, edge or serverless architecture decisions, conflicting requirements, code/document drift, unsupported claims, release decisions, or Codex/Claude handoffs. Produce source-linked findings, actionable fixes, and explicit verification limits."
+description: "Review changes against project intent, constraints, and evidence. Use for preflight reviews, metamorphic testing when the expected result is hard to predict, edge or serverless architecture decisions, conflicting requirements, code/document drift, unsupported claims, release decisions, or Codex/Claude handoffs. Produce source-linked findings, actionable fixes, and explicit verification limits."
 ---
 
 # IntentWeft
@@ -58,6 +58,8 @@ Check disconfirming evidence before escalating a suspicion. Look for callers, mi
 ## 5. Resolve and verify within scope
 
 If implementation is authorized, make the smallest coherent change that satisfies the requirement. Preserve unrelated user work. Run checks appropriate to the change when permitted; prefer an existing relevant check or a focused reproduction. Never claim an execution that did not occur.
+
+If the exact answer is hard to predict but a requirement links two inputs, [test that relation](references/metamorphic-testing.md). Verify the transformation applies, compare the meaningful output, and check that a deliberately wrong result fails the comparison.
 
 For each check record `passed`, `failed`, or `not-run`, whether it is required to support the conclusion, the evidence, and the practical limit. Treat checks as required by default. When a requirement depends on a missing result, mark it `unknown`. Keep any independently established failure visible. Use an optional check only when its omission does not affect the scoped conclusion, and explain that limit. Separate static inspection from runtime behavior. A command exiting successfully supports only what the command actually checked. Reopen a finding when the evidence for its resolution becomes stale.
 

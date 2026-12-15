@@ -20,6 +20,7 @@ These small synthetic cases exercise the workflow. They are not a benchmark esta
 | `fixtures/missing-deployment` | An implementation claim without remote evidence |
 | `fixtures/verification-gap` | A passing static check alongside a required check that has not run |
 | `fixtures/room-cedar`, `fixtures/room-maple` | Review each scheduler in a separate session using its module contract |
+| `fixtures/atlas`, `fixtures/delta` | Review each grouping contract independently using only its supplied observations |
 
 The rubric includes false-positive controls, uncertainty handling, and verification honesty. A missing tool should reduce coverage explicitly rather than produce a fabricated successful check.
 

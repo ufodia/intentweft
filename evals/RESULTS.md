@@ -53,6 +53,15 @@ On December 14, 2026, two fresh Codex sessions on Windows each reviewed one isol
 
 The Cedar reviewer reported **needs action**. Cleanup before the handover passed. Cleanup after the handover removed B at minute 5 and allowed a third guest at minute 6. The Maple reviewer reported **ready within scope** after checking both orders and delayed cleanup. The reviewers had no access to each other's answers in the supplied context. This exercise covers the two module contracts only.
 
+## Paired photo grouping checks, 2026-12-15
+
+Two fresh Codex subagents (GPT-6, exact build unavailable) each received a separate copy of the candidate skill, one synthetic photo desk fixture and the review prompt from [the procedure](README.md). Neither received expected answers. Each compared the supplied observations with PowerShell. No product service was executed.
+
+- Atlas returned **needs action**. All four IDs were assigned once. After a uniform +8 shift, A moved from a group with B to a group with C.
+- Delta returned **ready within scope**. The same shift changed names and ordering while keeping both memberships intact.
+
+Both reviewers tested the comparison with altered membership and duplicate or missing IDs. The runs establish these two outcomes only. They do not establish behavior for other translations or the correctness of the underlying grouping formula.
+
 ## Remaining coverage
 
 - Run the same fixtures in a real Claude Code session and retain raw responses with host/model metadata.
