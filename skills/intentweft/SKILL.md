@@ -24,7 +24,7 @@ Default to review when the user asks for an assessment. Implement fixes only whe
 
 Start with the current user request and applicable project instructions. Read only the relevant requirements, implementation paths, configuration, tests, and decision records. Follow a failing path far enough to establish its cause. Avoid broad unrelated audits.
 
-For local Git changes, [identify the requested snapshot](references/review-protocol.md#choose-the-git-snapshot) before collecting findings. The proposed commit and the working tree can contain different changes.
+For local Git changes, [identify the requested snapshot](references/review-protocol.md#choose-the-git-snapshot) before collecting findings. A clean tree can still contain a session's committed work. Keep an explicitly requested range separate from later edits.
 
 Read [evidence-rules.md](references/evidence-rules.md) for authority conflicts, source anchors, freshness, and trust boundaries. Preserve these distinctions:
 
@@ -70,6 +70,8 @@ When a replacement must preserve existing behavior, use [the compatibility repla
 When timing or event order can change a result, [replay the competing events](references/review-protocol.md#replay-competing-events) and inspect intermediate outcomes.
 
 When a scheduled job must produce or deliver something, [verify the scheduled run and its destination](references/review-protocol.md#verify-the-effect-of-a-scheduled-job).
+
+If an authorized non-mobile release review depends on GitHub Actions, [match required checks to the exact revision and attempt](references/review-protocol.md#match-release-checks-to-a-github-revision).
 
 When the reviewed delivery uses a tracked build output, [check the artifact that will ship](references/review-protocol.md#check-a-tracked-build-output).
 

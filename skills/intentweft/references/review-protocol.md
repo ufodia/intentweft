@@ -89,6 +89,18 @@ For example, a scheduled digest should go to two opted-in teams once each. The s
 
 This procedure was informed by the [scheduled verification example](https://github.com/magnus919/agent-skills/blob/987cb938b3872d93393bf16eee5d7400f932e3de/verification-methodology/references/evidence-standards.md#worked-example-a-scheduled-reminder-dry-run).
 
+## Match release checks to a GitHub revision
+
+Use only permitted read-only evidence for non-mobile projects. Respect restrictions on hosted jobs. Never start, repeat or cancel a run to fill an evidence gap.
+
+1. Identify the required jobs, repository, workflow, event, ref and full SHA that policy expects to be tested. A pull request's merge revision can differ from its branch tip. Match all applicable fields.
+2. If a commit search is empty, check a recorded run ID or inspect a bounded set of recent runs for that workflow. Reject unrelated successes. Record the search boundary. If access, pagination or conflicting records leave the applicable run uncertain, keep the check unresolved.
+3. For each required workflow, trace attempts by run ID and number. A partial rerun replaces results for jobs it repeats, including downstream jobs that run again. Carry forward an earlier pass only for a required job demonstrably unaffected in that same run. Never fill a gap with an unrelated run. Cite the attempt and result for each required job.
+
+A current required failure warrants `needs-action`. Missing or pending evidence leaves its requirement `unknown` and cannot erase a separate failure. Passing checks alone say nothing about publication.
+
+See [GitHub's rerun behavior](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs). The fallback check was inspired by [gstack's late-indexing case](https://github.com/garrytan/gstack/commit/59263ffc4d11dcf310d05dd54c3241515fd312a7).
+
 ## Check a tracked build output
 
 Trace the packaging or delivery entry point to the exact artifact users will receive. Include that artifact in the review when its behavior matters, even if its path is absent from the diff. Record the candidate snapshot, generation inputs, and relevant toolchain. Use the authorized build procedure to regenerate into a disposable location while preserving the reviewed artifact.
@@ -114,3 +126,11 @@ If both the index and working tree change the same file, attach findings to the 
 For example, the committed export configuration sets three retry attempts. The index changes it to zero and an unstaged edit restores three. A combined `git diff HEAD` shows neither edit. A proposed-commit review catches the indexed value. A current-work review also checks an untracked retry configuration for the new export route if that file belongs to the change.
 
 This check was informed by the [code-review working-tree update](https://github.com/mattpocock/skills/commit/793bb190af8077b579b3d0e1b6dcfc5f41c21f6f).
+
+#### Review a session spanning several commits
+
+When the user asks about the whole session, use its recorded starting revision and final tip. An explicit range or staged-only request takes precedence. Confirm ancestry before using `git log --oneline BASE..TIP` to inventory the range and `git diff BASE TIP` to check the net change. Substitute verified revisions. Reconcile commits with the session record, separating concurrent work and any remaining in-scope edits. A clean status or a final documentation commit can hide an earlier implementation change.
+
+Trace findings to the first relevant change and check whether they still hold at the reviewed tip. Record a reverted defect as historical unless it left an observable effect. If history was rewritten or the start is missing, use recorded commit or patch evidence and name the coverage gap. Avoid guessing the boundary from time, author or the last commit.
+
+Inspired by [Matt Pocock's session review update](https://github.com/mattpocock/skills/commit/830563b137a12139f022e76a3cdea95617620e44).

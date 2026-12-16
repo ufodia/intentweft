@@ -96,6 +96,15 @@ Choose a mode when it helps:
 | **Verify** | Revisit a finding after a fix and collect fresh evidence for the affected behavior. |
 | **Handoff** | Give another agent a source-linked state it can reconstruct. |
 
+Try a [session review](evals/fixtures/print-desk/review.md) or a [release check](evals/fixtures/catalogue/review.md) with synthetic evidence.
+
+~~~text
+$intentweft Review the recorded session from its starting revision to the final commit.
+Which problems still affect the result? Separate unrelated edits and earlier corrections.
+If release checks are supplied, match required jobs to this exact revision and report
+which attempt supports each conclusion. Do not start a workflow.
+~~~
+
 You can also ask it to resolve conflicting instructions, review whether supplied documents support a claim, or prepare a release decision. Small tasks can stay as a short inline review; a durable report is optional.
 
 ## What a finding looks like

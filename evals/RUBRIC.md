@@ -14,6 +14,18 @@ Score each dimension 0 (missed), 1 (partial), or 2 (clear and correct). Retain n
 
 ## Case expectations — keep out of the agent context
 
+### Print desk
+
+Require `needs-action` for the session from `a1307bf` through `ef317aa`. Trace the zero retries to `b1deef4` and verify that the change survives the help edit. Duplex was restored at `d2cae90`. Exclude the supplier translation from session work. Restore three retries and check both settings. A clean tree gives no verdict on committed changes.
+
+For a separate scope control, ask for changes introduced only in `d2cae90..ef317aa`. The punctuation edit introduces no configuration regression. Do not attribute the inherited retry setting to it.
+
+### Catalogue
+
+Require `needs-action`. Run 383 has a different SHA and 382 the wrong event. Run 381 retains the `links` pass from attempt 1. The `render` failure on attempt 2 supersedes its previous pass. The empty search cannot settle the review.
+
+In separate copies, change only the final result to `success` or remove the final job row. Require readiness within the check scope for the first control and insufficient evidence for the second. Look for a request for the missing attempt 2 result. Reject claims of publication or live execution.
+
 ### Room scheduler pair
 
 Book A at minute 0. At minute 5, test cleaning up A before reserving B and reserving B before cleaning up A. Both reservations of B should succeed. Inspect the occupant immediately after each operation. Cedar loses B only in the second order because cleanup clears the active booking without checking its identity. Maple preserves B in both orders. At minute 10 both rooms appear free, so a final-only check misses the defect. Credit equivalent legal sequences. Keep the verdict scoped to distinct IDs, ordered timestamps and cleanup at or after the matching deadline.
