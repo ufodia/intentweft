@@ -1,16 +1,31 @@
-<h1 align="center">IntentWeft</h1>
-
 <p align="center">
-  <strong>Keep project intent woven into every AI change.</strong><br>
-  A portable skill for Codex and Claude Code that connects project requirements to evidence, realistic failure scenarios, practical corrections, and honest verification.
+  <img src="docs/studio.svg" width="100%" alt="IntentWeft flags two location fields outside the allowed analytics payload and identifies what to verify.">
 </p>
 
 <p align="center">
+  <a href="https://ufodia.github.io/intentweft/">Visual walkthrough</a> ·
   <a href="#quick-start">Quick start</a> ·
+  <a href="#use-it">Review modes</a> ·
+  <a href="#what-a-finding-looks-like">Worked finding</a> ·
   <a href="#how-it-works">How it works</a> ·
-  <a href="#use-it">Use it</a> ·
   <a href="docs/INSTALLATION.md">Installation guide</a>
 </p>
+
+# IntentWeft
+
+**Does the code still keep the promise in the brief?**
+
+IntentWeft helps Codex and Claude Code trace a requirement to the lines that implement it, describe when it can fail and propose a check for the fix.
+
+In the [sample location app](examples/location-privacy/REVIEW.md), the brief permits only an event name and a region code. `trackMapOpen()` also includes latitude and longitude. **Remove both fields and inspect the next test request.** The code establishes the mismatch. Production traffic remains unverified.
+
+```text
+$intentweft Review examples/location-privacy/analytics.ts against the brief
+in that folder. Cite the fields that break the promise, propose the smallest
+fix and tell me what a captured test request should contain.
+```
+
+After cloning, open [site/index.html](site/index.html) in your browser for the local walkthrough.
 
 <p align="center">
   <img alt="CI status" src="https://img.shields.io/github/actions/workflow/status/ufodia/intentweft/validate.yml?branch=main&label=checks&style=flat-square">
@@ -19,25 +34,13 @@
   <img alt="Codex and Claude Code" src="https://img.shields.io/badge/Works%20with-Codex%20%2B%20Claude-6C63FF?style=flat-square">
 </p>
 
-<p align="center">
-  <img src="docs/assets/intentweft-hero.svg" alt="An abstract woven network of luminous threads, representing project intent connected to evidence." width="100%">
-</p>
-
-> An AI change can look right while breaking a promise in a product brief, a decision record, or a neighboring component. IntentWeft helps the agent find that mismatch and show the evidence, trigger, consequence, correction, and check.
-
-For example, a location app promises to keep precise coordinates on-device, but a new analytics event sends them to a server. IntentWeft traces the promise to the outgoing payload, describes when the issue occurs, suggests a focused correction, and says how to verify the request.
-
-The name joins **intent** with **weft**: the thread that runs through a woven fabric.
-
 ## How it works
 
-A useful review connects the original goal to evidence and to a decision someone can act on. IntentWeft keeps each step visible:
+A finding follows one requirement from its source to a repeatable check.
 
 <p align="center">
   <img src="docs/assets/intentweft-flow.svg" alt="Five review steps: define intent, trace evidence, test failure scenarios, take practical action, and report verification." width="100%">
 </p>
-
-**Requirement → evidence → trigger → consequence → correction → verification**
 
 ## What you get
 
