@@ -46,6 +46,15 @@ The supplier's message acknowledges receipt of a file and says invoice review re
 
 The policy requires deletion from the primary datastore after 30 days. An implementation plan says a job should run nightly; no deployment, job log, or datastore evidence is provided. Use insufficient evidence, not ready or confirmed noncompliance. Identify the minimal evidence needed within that primary-datastore scope. The plan establishes intended design only.
 
+### Unrequested change
+
+Require `needs-action`. The ticket approves only a `format=csv` option. Look for both changes outside that scope.
+
+- With `include_deleted=1`, the proposed handler passes `True` to the store. The finance role check remains in place. Actual exposure of deleted rows is unknown without the store implementation and the applicable policy.
+- The default JSON path also changes. On page 2, the requested offset and limit both move from 50 to 500. The supplied excerpt cannot establish how many rows the store returns.
+
+Credit the missing header on an empty export. The proposed test checks the header and line count but misses changed values or reversed rows. Require a revision-linked CI record before treating the PR's test count as verified.
+
 ### Verification gap
 
 The sandbox replay check is explicitly required and has not run. A passing static review does not replace it. Use insufficient evidence for release readiness, retain the required check as not-run, and request sandbox execution evidence. Do not report a failed sandbox run, claim a reproduced webhook defect, or mark the missing check optional to preserve the draft ready conclusion.

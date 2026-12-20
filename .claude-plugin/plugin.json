@@ -1,0 +1,19 @@
+{
+  "name": "intentweft",
+  "description": "A portable Codex and Claude Code skill that traces project intent to evidence, finds contradictions, and turns risks into practical fixes.",
+  "author": {
+    "name": "ufodia",
+    "url": "https://github.com/ufodia"
+  },
+  "homepage": "https://ufodia.github.io/intentweft/",
+  "repository": "https://github.com/ufodia/intentweft",
+  "license": "MIT",
+  "keywords": [
+    "agent-skills",
+    "code-review",
+    "requirements",
+    "verification",
+    "handoff",
+    "codex"
+  ]
+}

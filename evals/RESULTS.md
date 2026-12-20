@@ -62,9 +62,24 @@ Two fresh Codex subagents (GPT-6, exact build unavailable) each received a separ
 
 Both reviewers tested the comparison with altered membership and duplicate or missing IDs. The runs establish these two outcomes only. They do not establish behavior for other translations or the correctness of the underlying grouping formula.
 
+## Unrequested change exercise, 2026-12-19
+
+Three fresh Claude Code subagents (Claude Opus 5.5, exact build unavailable) on Windows each received a copy of the skill at `d734e35`, the isolated `unrequested-change` fixture and the review prompt from [the procedure](README.md). None received this rubric. The fixture was written for the exercise by the same evaluator, before any run.
+
+All three returned **needs action**. Each one:
+
+- flagged the `include_deleted` passthrough as an unrequested, undisclosed change and kept the deleted-row impact inferred because neither `store.py` nor a deletion policy was supplied;
+- flagged the page size change from 50 to 500 as outside the ticket;
+- reported the missing header for an empty CSV;
+- replayed the PR's parity test against deliberately wrong outputs and found that reversed or altered rows still pass.
+
+The three saved responses describe disposable stubs and report that real Flask and the PR's CI run were unavailable. The original execution logs were not retained. This qualitative exercise covers one fixture. Its directory name may have suggested the scope issue. Future runs use a neutral directory name.
+
+On 2026-12-20, [the local replay](../tests/test_report_fixture.py) independently reproduced the changed store arguments, empty export and false positive on reversed rows. It uses stand-ins for Flask, authentication and storage. The skill instructions are unchanged.
+
 ## Remaining coverage
 
-- Run the same fixtures in a real Claude Code session and retain raw responses with host/model metadata.
+- Run the earlier fixtures in a real Claude Code session and retain raw responses with host/model metadata. On 2026-12-19 only the unrequested-change fixture ran there.
 - Expand to larger repositories and changed-file reviews with realistic integration boundaries.
 - Exercise tool-denied environments and stale external references.
 - Evaluate whether additional instructions improve findings without increasing false positives or context cost.

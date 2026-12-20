@@ -77,9 +77,20 @@ On Windows, quote project paths that contain spaces. See the [installation guide
 
 **Using ChatGPT?** Eligible accounts may upload the complete skill package through the Skills interface. See [ChatGPT installation and limits](docs/INSTALLATION.md#chatgpt). The upload and runtime have not been tested by this repository.
 
+**Claude Code plugin**
+
+~~~text
+/plugin marketplace add ufodia/intentweft
+/plugin install intentweft@intentweft
+~~~
+
+Invoke `/intentweft:intentweft`. Choose one Claude Code installation method to avoid loading duplicate copies.
+
+To [update the plugin](https://code.claude.com/docs/en/plugins/install), run `claude plugin update intentweft@intentweft` in your terminal, then `/reload-plugins` in the session. This repository uses the Git revision as the plugin version. Claude Code may warn about the omitted version during validation.
+
 ## Use it
 
-Invoke **`$intentweft`** in Codex or **`/intentweft`** in Claude Code, then describe the change and the project intent you want checked. For example:
+Start with `$intentweft` in Codex. In Claude Code, use `/intentweft` for a folder install or `/intentweft:intentweft` for the plugin. Describe the change and the project intent you want checked.
 
 ~~~text
 Review this change against the project requirements.
