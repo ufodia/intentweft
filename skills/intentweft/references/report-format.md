@@ -91,10 +91,12 @@ This is a consistency rule, not an automated risk judgment. The agent must estab
 
 ## Commands
 
+Run these from your review workspace. Replace `<skill-dir>` with the installed IntentWeft folder and `<project>` with the project root. Choose paths for the snapshot and report in the review workspace. Source paths are relative to the project root.
+
 ```text
-python <skill-dir>/scripts/evidence.py snapshot --root <project> --out <sources.json> policy.md src/handler.py
-python <skill-dir>/scripts/evidence.py check <report.json> --root <project>
-python <skill-dir>/scripts/evidence.py recheck <report.json> --root <project>
+python "<skill-dir>/scripts/evidence.py" snapshot --root "<project>" --out "<sources.json>" "policy.md" "src/handler.py"
+python "<skill-dir>/scripts/evidence.py" check "<report.json>" --root "<project>"
+python "<skill-dir>/scripts/evidence.py" recheck "<report.json>" --root "<project>"
 ```
 
 `snapshot` emits a `sources` object for explicitly named files. Merge those entries into the report, keeping IDs unique. Existing outputs are protected; use `--force` only when replacing your intended generated snapshot. `check` validates the supported structure, references, verdict consistency, and file hashes under the supplied root. It does not run project tests or check the truth, completeness, or authority of statements.
