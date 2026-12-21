@@ -352,10 +352,30 @@ def validate_report(raw: object, root: Path) -> dict:
     return summary
 
 
-def recheck_report(raw: object, root: Path) -> dict:
+def _change_scope(report: dict, paths: list[str], files: list[dict]) -> dict:
+    """Compare explicit change names with evidence links, without opening new paths."""
+    requested = dict.fromkeys(paths)
+    matched = [item for item in files if item["locator"] in requested]
+    recorded = {item["locator"] for item in matched}
+    linked = {source_id for group in ("requirements", "checks", "findings")
+              for item in report[group] for source_id in item["source_ids"]}
+    for finding in report["findings"]:
+        linked.update(finding.get("acceptance_source_ids", []))
+    return {
+        "unrecorded_paths": [path for path in requested if path not in recorded],
+        "matched_source_ids": [item["id"] for item in matched],
+        "unlinked_source_ids": [item["id"] for item in matched if item["id"] not in linked],
+        "current_source_ids": [item["id"] for item in matched if item["status"] == "current"],
+    }
+
+
+def recheck_report(raw: object, root: Path, *, changed_paths: list[str] | None = None) -> dict:
     """Show which recorded decisions need inspection without refreshing the report."""
     base = _project_root(root)
     report, summary = _validate_report_structure(raw)
+    if changed_paths is not None:
+        for path in _list(changed_paths, "changed_paths", nonempty=True):
+            _locator_parts(path)
     file_sources = []
     non_file_source_ids = []
     stale = set()
@@ -385,7 +405,7 @@ def recheck_report(raw: object, root: Path) -> dict:
             affected_checks.append(check["id"])
         if evidence_changed and check.get("required", True):
             affected_requirements.update(linked_requirements)
-    return {
+    result = {
         "recorded_verdict": summary["verdict"],
         "file_sources": file_sources,
         "non_file_source_ids": non_file_source_ids,
@@ -397,6 +417,9 @@ def recheck_report(raw: object, root: Path) -> dict:
                                  or affected_requirements.intersection(item["requirement_ids"])],
         "affected_check_ids": affected_checks,
     }
+    if changed_paths is not None:
+        result["change_scope"] = _change_scope(report, changed_paths, file_sources)
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -413,6 +436,9 @@ def main(argv: list[str] | None = None) -> int:
     recheck = sub.add_parser("recheck", help="list changed or unavailable file evidence and affected record IDs")
     recheck.add_argument("report", type=Path)
     recheck.add_argument("--root", type=Path, required=True)
+    recheck.add_argument("--changed-path", action="append", metavar="PATH",
+                         help="compare an explicit project-relative change with recorded file evidence "
+                              "(repeat for each path, including both names of a rename)")
     args = parser.parse_args(argv)
     try:
         if args.command == "snapshot":
@@ -430,7 +456,8 @@ def main(argv: list[str] | None = None) -> int:
             print(json.dumps(summary, sort_keys=True))
             print("Structure and file freshness checked; semantic truth and completeness were not checked.")
         else:
-            print(json.dumps(recheck_report(load_report(args.report), args.root), indent=2))
+            result = recheck_report(load_report(args.report), args.root, changed_paths=args.changed_path)
+            print(json.dumps(result, indent=2))
         return 0
     except (EvidenceError, OSError, ValueError, RecursionError) as exc:
         print(f"Error: {exc}", file=sys.stderr)

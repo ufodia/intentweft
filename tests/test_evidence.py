@@ -73,6 +73,52 @@ class EvidenceTests(unittest.TestCase):
         with self.assertRaisesRegex(evidence.EvidenceError, "fingerprint changed"):
             evidence.validate_report(self.report, self.root)
 
+    def test_recheck_flags_omitted_export_without_expanding_file_access(self):
+        package = self.root / "pkg"
+        package.mkdir()
+        (package / "api.py").write_text("def total(a, b): return a + b\n", encoding="utf-8")
+        facade = package / "__init__.py"
+        facade.write_text("from .api import total\n", encoding="utf-8")
+        self.report["sources"] = evidence.capture(self.root, ["pkg/api.py"])["sources"]
+        self.report["requirements"][0]["text"] = "Expose total from pkg"
+        self.report["checks"][0]["description"] = "Import total"
+        facade.write_text("# export removed\n", encoding="utf-8")
+        before = evidence.recheck_report(self.report, self.root)
+        self.assertNotIn("change_scope", before)
+        self.assertEqual(before["affected_check_ids"], [])
+        with patch.object(evidence, "project_file", wraps=evidence.project_file) as read:
+            after = evidence.recheck_report(self.report, self.root, changed_paths=["pkg/__init__.py"])
+        read.assert_called_once_with(self.root, "pkg/api.py")
+        self.assertEqual(after.pop("change_scope")["unrecorded_paths"], ["pkg/__init__.py"])
+        self.assertEqual(after, before)
+
+    def test_recheck_change_scope_cli_handles_renames_and_unlinked_evidence(self):
+        (self.root / "old name.txt").write_text("Example", encoding="utf-8")
+        self.report["sources"] = evidence.capture(self.root, ["policy.md", "old name.txt"])["sources"]
+        (self.root / "old name.txt").rename(self.root / "new name.txt")
+        report = self.root / "report.json"
+        report.write_text(json.dumps(self.report), encoding="utf-8")
+        paths = ["old name.txt", "new name.txt", "policy.md", "Policy.md", "new name.txt"]
+        args = ["recheck", str(report), "--root", str(self.root)]
+        for name in paths:
+            args.extend(["--changed-path", name])
+        stdout = io.StringIO()
+        with redirect_stdout(stdout):
+            self.assertEqual(evidence.main(args), 0)
+        result = json.loads(stdout.getvalue())
+        self.assertEqual(result["file_sources"][1]["status"], "missing")
+        self.assertEqual(result["change_scope"], {
+            "matched_source_ids": ["S1", "S2"], "unrecorded_paths": ["new name.txt", "Policy.md"],
+            "current_source_ids": ["S1"], "unlinked_source_ids": ["S2"],
+        })
+
+    def test_recheck_checks_all_supplied_names_before_accessing_evidence(self):
+        with patch.object(evidence, "project_file") as read:
+            for paths in ([], "policy.md", [None], ["policy.md", "../outside"], ["NUL"], [r"C:\app"]):
+                with self.subTest(paths=paths), self.assertRaises(evidence.EvidenceError):
+                    evidence.recheck_report(self.report, self.root, changed_paths=paths)
+            read.assert_not_called()
+
     def test_recheck_maps_all_stale_files_to_affected_records_without_writing(self):
         for name in ("acceptance.md", "unrelated.md", "runner.log"):
             (self.root / name).write_text("Original fixture evidence\n", encoding="utf-8")
@@ -107,6 +153,10 @@ class EvidenceTests(unittest.TestCase):
         with redirect_stdout(stdout):
             self.assertEqual(evidence.main(["recheck", str(report_path), "--root", str(self.root)]), 0)
         output = json.loads(stdout.getvalue())
+        scoped = evidence.recheck_report(self.report, self.root, changed_paths=["acceptance.md", "runner.log"])
+        self.assertEqual(scoped["change_scope"]["unlinked_source_ids"], [])
+        self.assertEqual(scoped["affected_requirement_ids"], output["affected_requirement_ids"])
+        self.assertEqual(scoped["affected_finding_ids"], output["affected_finding_ids"])
         self.assertEqual({item["id"]: item["status"] for item in output["file_sources"]},
                          {"S1": "changed", "S2": "missing", "S3": "current", "S4": "unavailable"})
         self.assertEqual(output["recorded_verdict"], "ready")

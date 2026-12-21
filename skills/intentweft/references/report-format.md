@@ -121,3 +121,23 @@ Forced replacement writes are staged in a sibling temporary file and published o
 CLI output retains the environment's chosen encoding. Characters that encoding cannot represent are escaped in console messages so a successful file operation does not become a Unicode printing failure; JSON files are still written as UTF-8.
 
 Keep private reports in an appropriate private workspace. Report paths and file hashes can reveal project metadata even though the helper does not store file contents.
+
+### Compare the change list with file evidence
+
+A package can lose a public export while the implementation file still matches its fingerprint. Suppose the prior report only names `pkg/api.py`. Removing the import from `pkg/__init__.py` can break callers while every recorded file remains current.
+
+Use paths from the [chosen snapshot](review-protocol.md#choose-the-git-snapshot). Repeat the option for each authorized path, including deletions and both names of a rename. Use exact, case-sensitive project-relative names with forward slashes. Quote spaces.
+
+```sh
+python "<skill-dir>/scripts/evidence.py" recheck report.json --root . --changed-path pkg/__init__.py
+```
+
+The optional `change_scope` object compares the names with file sources in the prior report. It never opens a file just because its name appears on the command line.
+
+- `unrecorded_paths` lists each supplied name absent from the file sources once, in input order. In this example it contains `pkg/__init__.py`. Inspect the change and replay the public import before relying on the earlier result.
+- `matched_source_ids` lists matching files in report order. Its subset `unlinked_source_ids` names sources without a requirement, check, finding or risk acceptance link. Trace those dependencies manually.
+- `current_source_ids` lists matching sources with unchanged bytes on disk. Confirm the reviewed revision and check for differences such as file mode or staged content.
+
+The ordinary freshness check still covers every recorded file. The helper neither discovers changes nor infers whether the supplied list is exhaustive. No new verdict is issued. Omitting the option keeps the previous output shape.
+
+The example draws on [gstack's follow-up review of removed exports](https://github.com/garrytan/gstack/commit/9af2e1d6a5a09bab631570d49963eb7a71f12ec2) (MIT). IntentWeft compares explicit file names independently of language or version control.

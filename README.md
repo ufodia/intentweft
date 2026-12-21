@@ -145,6 +145,12 @@ python skills/intentweft/scripts/evidence.py recheck report.json --root /path/to
 
 Use `recheck` after a change to see stale or unavailable files alongside the recorded requirement, finding, and check IDs they affect. The old report stays intact so you can compare its basis with fresh evidence.
 
+If an event dispatcher changes while the recorded analytics file stays the same, check whether the dispatcher was part of the previous review. Repeat `--changed-path` for each changed file. Inspect [unrecorded paths and missing evidence links](skills/intentweft/references/report-format.md#compare-the-change-list-with-file-evidence) before carrying a conclusion forward.
+
+~~~bash
+python skills/intentweft/scripts/evidence.py recheck report.json --root . --changed-path src/analytics.ts --changed-path src/dispatcher.ts
+~~~
+
 The helper reads the named files without network requests and stores paths and hashes, not file contents. It can detect listed files that have changed and check report structure and cross-references. It does not prove that a claim is true, find unlisted changes, run project tests, or certify correctness. See the [report format](skills/intentweft/references/report-format.md).
 
 ## Scope and limits
