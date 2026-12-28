@@ -68,6 +68,80 @@ class EvidenceTests(unittest.TestCase):
         self.assertNotIn("Traceback", result.stderr)
         self.assertEqual(json.loads(output.read_text(encoding="utf-8"))["sources"], self.report["sources"])
 
+    def test_coverage_cli_identifies_a_missing_link_without_changing_legacy_checks(self):
+        self.report["requirements"].append({
+            "id": "R2", "text": "Keep the region code", "source_ids": ["S1"], "status": "met",
+        })
+        check = self.report["checks"][0]
+        check["requirement_ids"] = ["R1"]
+        path = self.root / "review.json"
+        path.write_text(json.dumps(self.report), encoding="utf-8")
+        before = path.read_bytes()
+        args = ["check", str(path), "--root", str(self.root)]
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(evidence.main(args), 0)
+        legacy = json.loads(out.getvalue().splitlines()[0])
+        self.assertEqual(legacy["verdict"], "ready")
+        self.assertNotIn("covered_requirement_ids", legacy)
+        with redirect_stderr(io.StringIO()) as err, redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(evidence.main(args + ["--require-coverage"]), 1)
+        self.assertIn("missing a required passing check: R2", err.getvalue())
+        self.assertEqual(out.getvalue(), "")
+        self.assertEqual(path.read_bytes(), before)
+
+        check["detail"] = "The test event omitted both coordinates and retained the region code."
+        check["requirement_ids"] = ["R2", "R1"]
+        path.write_text(json.dumps(self.report), encoding="utf-8")
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(evidence.main(args + ["--require-coverage"]), 0)
+        result = json.loads(out.getvalue().splitlines()[0])
+        self.assertEqual(result.pop("covered_requirement_ids"), ["R1", "R2"])
+        self.assertEqual(result, legacy)
+
+    def test_coverage_does_not_infer_links_or_use_optional_failed_or_skipped_checks(self):
+        for status, required, linked, verdict in (
+            ("passed", True, False, "ready"),
+            ("passed", False, True, "ready"),
+            ("failed", True, True, "needs-action"),
+            ("not-run", True, True, "insufficient-evidence"),
+        ):
+            with self.subTest(status=status, required=required, linked=linked):
+                report = copy.deepcopy(self.report)
+                check = report["checks"][0]
+                check.update(status=status, required=required)
+                if linked:
+                    check["requirement_ids"] = ["R1"]
+                report["review"]["verdict"] = verdict
+                with self.assertRaisesRegex(evidence.EvidenceError, "missing a required passing check: R1"):
+                    evidence.validate_report(report, self.root, require_coverage=True)
+
+    def test_coverage_only_applies_to_met_requirements_and_preserves_other_verdicts(self):
+        self.report["requirements"].append(dict(self.report["requirements"][0], id="R2", status="unknown"))
+        self.report["checks"][0]["requirement_ids"] = ["R1", "R2"]
+        for status, verdict in (("unknown", "insufficient-evidence"), ("unmet", "needs-action")):
+            self.report["requirements"][1]["status"] = status
+            self.report["review"]["verdict"] = verdict
+            summary = evidence.validate_report(self.report, self.root, require_coverage=True)
+            self.assertEqual(summary["verdict"], verdict)
+            self.assertEqual(summary["covered_requirement_ids"], ["R1"])
+
+    def test_coverage_lists_all_gaps_in_report_order_and_allows_no_met_claims(self):
+        self.report["requirements"].insert(0, dict(self.report["requirements"][0], id="R3"))
+        with self.assertRaisesRegex(evidence.EvidenceError, "missing a required passing check: R3, R1$"):
+            evidence.validate_report(self.report, self.root, require_coverage=True)
+        for requirement in self.report["requirements"]:
+            requirement["status"] = "unknown"
+        self.report["review"]["verdict"] = "insufficient-evidence"
+        result = evidence.validate_report(self.report, self.root, require_coverage=True)
+        self.assertEqual(result["covered_requirement_ids"], [])
+        self.assertEqual(result["verdict"], "insufficient-evidence")
+
+    def test_coverage_keeps_file_freshness_checks(self):
+        self.report["checks"][0]["requirement_ids"] = ["R1"]
+        (self.root / "policy.md").write_text("Changed scope", encoding="utf-8")
+        with self.assertRaisesRegex(evidence.EvidenceError, "fingerprint changed"):
+            evidence.validate_report(self.report, self.root, require_coverage=True)
+
     def test_changed_file_invalidates_report(self):
         (self.root / "policy.md").write_text("Upload location.\n", encoding="utf-8")
         with self.assertRaisesRegex(evidence.EvidenceError, "fingerprint changed"):

@@ -85,6 +85,7 @@ h3{font-size:24px;font-weight:600;letter-spacing:-.03em;line-height:1.2;margin:2
 .setup{margin-top:18px;border-top:1px solid #ffffff42;padding-top:12px}
 .setup summary{padding:10px 0;margin-bottom:12px;color:var(--glow);font-weight:600;cursor:pointer}
 .setup code{margin:12px 0;padding:14px;border-radius:9px;background:#0003;white-space:pre-wrap}
+#coverage code span{display:inline-block;max-width:100%}
 .usage .setup p,.usage .setup code{font-size:15px;line-height:1.6}
 
 .row{gap:18px;border-bottom:1px solid #ffffff42;padding-bottom:15px}
@@ -382,6 +383,13 @@ footer{font-size:14px;padding:28px 2px;gap:18px;flex-wrap:wrap}
 <summary><span lang="en">What if the caller changes?</span><span lang="tr">Çağrıyı yapan kod değişirse ne olur?</span></summary>
 <p><span lang="en">The analytics function may be unchanged while another file starts sending extra fields. Compare the changed paths with the previous report, then test the event again with sample data.</span><span lang="tr">Analiz işlevi aynı kalsa bile başka bir dosya fazladan alan göndermeye başlayabilir. Değişen dosyaları önceki raporla karşılaştır ve olayı örnek verilerle yeniden test et.</span></p>
 <a href="https://github.com/ufodia/intentweft/blob/main/skills/intentweft/references/report-format.md#compare-the-change-list-with-file-evidence"><span lang="en">Check the review scope ↗</span><span lang="tr">İnceleme kapsamını kontrol et ↗</span></a>
+</details>
+<details class="setup" id="coverage">
+<summary><span lang="en">Did the region code survive the fix?</span><span lang="tr">Düzeltmeden sonra bölge kodu kaldı mı?</span></summary>
+<p><span lang="en">The report marks both requirements as met. Its only passing check covers the removal of coordinates (R1). The region code (R2) could be missing too.</span><span lang="tr">Raporda iki koşul da sağlanmış görünüyor. Geçen tek test, koordinatların kaldırıldığını doğruluyor (R1). Oysa bölge kodu da silinmiş olabilir (R2).</span></p>
+<code tabindex="0">python skills/<wbr>intentweft/<wbr>scripts/<wbr>evidence.py check report.json <span>--root .</span> <span>--require-coverage</span></code>
+<p><span lang="en">The command flags R2 and exits 1. Send a test event and check its region code before updating the report.</span><span lang="tr">Komut R2 için eksik kontrolü bildirir ve 1 koduyla çıkar. Raporu güncellemeden önce bir test olayı gönderip bölge kodunu kontrol et.</span></p>
+<a href="https://github.com/ufodia/intentweft/blob/main/skills/intentweft/references/report-format.md#verify-requirement-coverage"><span lang="en">See how to link checks ↗</span><span lang="tr">Testleri koşullarla eşleştir ↗</span></a>
 </details>
 </div>
 <div class="clip">

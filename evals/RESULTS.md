@@ -77,6 +77,15 @@ The three saved responses describe disposable stubs and report that real Flask a
 
 On 2026-12-20, [the local replay](../tests/test_report_fixture.py) independently reproduced the changed store arguments, empty export and false positive on reversed rows. It uses stand-ins for Flask, authentication and storage. The skill instructions are unchanged.
 
+## Requirement coverage · December 28, 2026
+
+Two fresh Codex sessions on Windows (GPT-6, exact build unknown) used the [standard review prompt](README.md#run-a-case) and separate neutral copies of the fixtures from `57a0532`, with the updated skill. These are summaries of the first responses.
+
+- **Verification gap.** The reviewer inspected both documents and returned insufficient evidence. It kept the required sandbox replay as unrun despite the reported static pass. No provider was contacted.
+- **Schedule control.** The reviewer applied the approved fourth-break exception, reported 30 matching input pairs and found no defect within the predicate's scope. It excluded full-roster behavior.
+
+The sessions tested review judgment. Separately, a synthetic report marked two map-event requirements as met with a passing check linked only to R1. Ordinary validation accepted the report. `check --require-coverage` exited 1 and identified R2. A fixture with both assertions recorded and linked exited 0. The helper only checks the recorded links.
+
 ## Remaining coverage
 
 - Run the earlier fixtures in a real Claude Code session and retain raw responses with host/model metadata. On 2026-12-19 only the unrequested-change fixture ran there.

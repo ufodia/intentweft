@@ -343,12 +343,26 @@ def _file_is_current(root: Path, source: dict) -> bool:
     return fingerprint(project_file(root, source["locator"])) == source["sha256"].lower()
 
 
-def validate_report(raw: object, root: Path) -> dict:
+def _require_coverage(report: dict) -> list[str]:
+    """Check explicit links in a structurally valid report, in requirement order."""
+    linked = {rid for check in report["checks"]
+              if check["status"] == "passed" and check.get("required", True)
+              for rid in check.get("requirement_ids", [])}
+    met = [item["id"] for item in report["requirements"] if item["status"] == "met"]
+    missing = [rid for rid in met if rid not in linked]
+    if missing:
+        raise EvidenceError("met requirements missing a required passing check: " + ", ".join(missing))
+    return met
+
+
+def validate_report(raw: object, root: Path, *, require_coverage: bool = False) -> dict:
     base = _project_root(root)
     report, summary = _validate_report_structure(raw)
     for source in report["sources"]:
         if source["kind"] == "file" and not _file_is_current(base, source):
             raise EvidenceError(f"{source['id']}: file fingerprint changed: {source['locator']}; inspect the change before refreshing evidence")
+    if require_coverage:
+        summary["covered_requirement_ids"] = _require_coverage(report)
     return summary
 
 
@@ -433,6 +447,8 @@ def main(argv: list[str] | None = None) -> int:
     check = sub.add_parser("check", help="validate a report and check local file fingerprints")
     check.add_argument("report", type=Path)
     check.add_argument("--root", type=Path, required=True)
+    check.add_argument("--require-coverage", action="store_true",
+                       help="require an explicit link to a passing required check for every met requirement")
     recheck = sub.add_parser("recheck", help="list changed or unavailable file evidence and affected record IDs")
     recheck.add_argument("report", type=Path)
     recheck.add_argument("--root", type=Path, required=True)
@@ -452,7 +468,7 @@ def main(argv: list[str] | None = None) -> int:
             write_snapshot(args.out, result, force=args.force)
             print(f"Captured {len(result['sources'])} file fingerprint(s): {args.out}")
         elif args.command == "check":
-            summary = validate_report(load_report(args.report), args.root)
+            summary = validate_report(load_report(args.report), args.root, require_coverage=args.require_coverage)
             print(json.dumps(summary, sort_keys=True))
             print("Structure and file freshness checked; semantic truth and completeness were not checked.")
         else:

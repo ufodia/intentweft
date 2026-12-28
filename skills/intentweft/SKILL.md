@@ -82,7 +82,9 @@ python "<skill-dir>/scripts/evidence.py" snapshot --root "<project>" --out "<sou
 python "<skill-dir>/scripts/evidence.py" check "<report.json>" --root "<project>"
 ```
 
-When revisiting a prior report, run `recheck` with the same arguments as `check` to locate changed or unavailable files and the recorded requirements, findings, and checks that depend on them. Revisit those records first, refresh material external or execution evidence separately, and retain the prior report. A matching file still needs interpretation when its context changed.
+When a handoff needs a passing check for each requirement marked `met`, [add `--require-coverage` to `check`](references/report-format.md#verify-requirement-coverage). Inspect the assertion behind each link. If evidence is missing, verify the requirement or mark it unknown.
+
+When revisiting a prior report, run `recheck` with the report path and `--root` to locate changed or unavailable files and the recorded requirements, findings, and checks that depend on them. Revisit those records first, refresh material external or execution evidence separately, and retain the prior report. A matching file still needs interpretation when its context changed.
 
 If you know which paths changed, [compare them with the prior report](references/report-format.md#compare-the-change-list-with-file-evidence) using repeated `--changed-path` arguments. Include deletions and both sides of renames. Inspect gaps before relying on the prior scope, especially when a caller, public export or build entry point changed.
 

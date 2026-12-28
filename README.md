@@ -143,6 +143,12 @@ python skills/intentweft/scripts/evidence.py check report.json --root /path/to/p
 python skills/intentweft/scripts/evidence.py recheck report.json --root /path/to/project
 ~~~
 
+**Does each claim have a passing check?** A map event can omit both coordinates (R1) and accidentally drop the required region code (R2). If a report marks both requirements as met but its only passing check links to R1, [the optional coverage check](skills/intentweft/references/report-format.md#verify-requirement-coverage) names R2 and exits 1. Verify the missing assertion before claiming success.
+
+```bash
+python skills/intentweft/scripts/evidence.py check report.json --root . --require-coverage
+```
+
 Use `recheck` after a change to see stale or unavailable files alongside the recorded requirement, finding, and check IDs they affect. The old report stays intact so you can compare its basis with fresh evidence.
 
 If an event dispatcher changes while the recorded analytics file stays the same, check whether the dispatcher was part of the previous review. Repeat `--changed-path` for each changed file. Inspect [unrecorded paths and missing evidence links](skills/intentweft/references/report-format.md#compare-the-change-list-with-file-evidence) before carrying a conclusion forward.

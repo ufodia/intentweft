@@ -105,10 +105,28 @@ python "<skill-dir>/scripts/evidence.py" recheck "<report.json>" --root "<projec
 | --- | --- |
 | `0` | Snapshot written, or report valid and current. A valid report with verdict `needs-action` or `insufficient-evidence` also returns `0`. |
 | `0` (`recheck`) | Comparison JSON emitted. Read the file states and affected records from the result. |
-| `1` | Invalid input or report, stale file evidence, or an I/O failure. |
+| `1` | Invalid input or report, stale file evidence, missing requested coverage, or an I/O failure. |
 | `2` | Invalid command arguments. |
 
 Read the report verdict separately from the exit status. Successful validation establishes the supported structure and file freshness only.
+
+### Verify requirement coverage
+
+Use this option when a handoff requires explicit evidence for every `met` requirement.
+
+```sh
+python "<skill-dir>/scripts/evidence.py" check report.json --root . --require-coverage
+```
+
+Suppose the map event must omit coordinates (R1) and preserve the region code (R2). A passing check that only asserts the absence of coordinates can miss a payload that drops the region too. If C1 links only R1 and both requirements are marked `met`, the command exits 1 and names R2.
+
+Inspect the test and its result. If it verified both outcomes, record that detail and set `"requirement_ids": ["R1", "R2"]` on C1. Otherwise obtain the missing evidence or revise R2 and the verdict to reflect what is known. Never add a link solely to pass validation.
+
+- Each `met` ID must appear in a check with `status: passed` and `required: true` (the default). Sharing a source or an optional check is insufficient.
+- On success, `covered_requirement_ids` lists those IDs once in report order. It is empty if no requirement is marked `met`. Read the verdict separately. Unknowns and failures still follow the ordinary verdict rules.
+- The option checks recorded links. It cannot judge the assertion or run a test. Omitting the flag preserves the original schema, output and exit behavior.
+
+Inspired by [Superpowers’ requirement-by-requirement verification](https://github.com/obra/superpowers/blob/522986dabe61efd8bee711a6ffe30df679cf6195/skills/verification-before-completion/SKILL.md#L94-L97) (MIT). The local check uses IntentWeft’s report fields.
 
 ### Recheck a prior report
 
