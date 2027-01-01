@@ -7,6 +7,7 @@ No network access, content extraction, model calls, or semantic truth checking.
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from datetime import date, datetime
 import hashlib
 import json
@@ -17,6 +18,7 @@ import stat
 import sys
 import tempfile
 import unicodedata
+from xml.etree import ElementTree
 
 
 class EvidenceError(ValueError):
@@ -436,9 +438,91 @@ def recheck_report(raw: object, root: Path, *, changed_paths: list[str] | None =
     return result
 
 
+def _case_counts(case: ElementTree.Element) -> Counter:
+    """Classify one observation. A retry cannot erase an observed final failure."""
+    if not case.get("name", "").strip():
+        raise EvidenceError("JUnit testcase has no name")
+    tags = {child.tag for child in case}
+    retries = tags & {"rerunFailure", "rerunError", "flakyFailure", "flakyError"}
+    status = case.get("status", "").strip().lower()
+    result = case.get("result", "").strip().lower()
+    if "error" in tags or "error" in (status, result):
+        outcome = "errors"
+    elif "failure" in tags or {status, result} & {"failure", "failed"}:
+        outcome = "failed"
+    elif "skipped" in tags or status in {"notrun", "disabled", "skipped"} or result in {"suppressed", "skipped"}:
+        outcome = "skipped"
+    elif (retries or tags - {"system-out", "system-err", "properties"}
+          or any(case.get(flag, "false").strip().lower() not in {"false", "0"}
+                 for flag in ("skipped", "disabled", "failed", "error"))
+          or status not in {"", "run", "passed"} or result not in {"", "completed", "passed"}):
+        outcome = "uncertain"
+    else:
+        outcome = "passed"
+    return Counter({"cases": 1, outcome: 1, "retried": int(bool(retries))})
+
+
+def _suite_counts(node: ElementTree.Element, depth: int = 0) -> Counter:
+    if node.tag not in {"testsuite", "testsuites"} or depth > 32:
+        raise EvidenceError("unsupported JUnit root or nesting")
+    counts = Counter()
+    for child in node:
+        if child.tag == "testcase" and node.tag == "testsuite":
+            counts.update(_case_counts(child))
+        elif child.tag in {"testsuite", "testsuites"}:
+            counts.update(_suite_counts(child, depth + 1))
+        elif child.tag not in {"system-out", "system-err", "properties"}:
+            raise EvidenceError("unsupported JUnit suite child")
+    for attr, field in (("tests", "cases"), ("failures", "failed"), ("errors", "errors"),
+                        ("skipped", "skipped"), ("disabled", None)):
+        value = node.get(attr)
+        if value is not None:
+            if not re.fullmatch(r"[0-9]{1,12}", value):
+                raise EvidenceError("invalid JUnit suite counter")
+            if int(value) != (counts[field] if field else 0):
+                counts["counter_warnings"] += 1
+    return counts
+
+
+class _JUnitTree(ElementTree.TreeBuilder):
+    def doctype(self, name, pubid, system):
+        raise EvidenceError("JUnit does not support document type declarations")
+
+
+def junit_summary(root: Path, locator: str) -> dict:
+    """Inspect one bounded local artifact without returning names or logs."""
+    limit = 8 * 1024 * 1024
+    with project_file(root, locator).open("rb") as handle:
+        raw = handle.read(limit + 1)
+    if len(raw) > limit:
+        raise EvidenceError("JUnit file exceeds 8 MiB")
+    try:
+        text = raw.decode("utf-8-sig")
+        if "\x00" in text:
+            raise EvidenceError("JUnit requires UTF-8 XML")
+        tree = ElementTree.fromstring(text, parser=ElementTree.XMLParser(target=_JUnitTree()))
+    except (ElementTree.ParseError, UnicodeError) as exc:
+        raise EvidenceError("invalid UTF-8 JUnit XML") from exc
+    counts = _suite_counts(tree)
+    if counts["cases"] != sum(1 for _ in tree.iter("testcase")):
+        raise EvidenceError("unexpected JUnit testcase location")
+    if counts["failed"] or counts["errors"]:
+        state = "failures"
+    elif not counts["cases"] or counts["passed"] != counts["cases"] or counts["counter_warnings"]:
+        state = "review"
+    else:
+        state = "all_reported_passed"
+    fields = ("cases", "passed", "failed", "errors", "skipped", "uncertain", "retried", "counter_warnings")
+    return {"state": state, "sha256": hashlib.sha256(raw).hexdigest(),
+            **{key: counts[key] for key in fields}}
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
+    junit = sub.add_parser("junit", help="check one local JUnit XML file against its individual test cases")
+    junit.add_argument("path", help="project-relative XML file using forward slashes")
+    junit.add_argument("--root", type=Path, required=True)
     snapshot = sub.add_parser("snapshot", help="hash explicitly named project files")
     snapshot.add_argument("--root", type=Path, required=True)
     snapshot.add_argument("--out", type=Path, required=True)
@@ -457,6 +541,10 @@ def main(argv: list[str] | None = None) -> int:
                               "(repeat for each path, including both names of a rename)")
     args = parser.parse_args(argv)
     try:
+        if args.command == "junit":
+            summary = junit_summary(args.root, args.path)
+            print(json.dumps(summary, sort_keys=True))
+            return int(summary["state"] != "all_reported_passed")
         if args.command == "snapshot":
             result = capture(args.root, args.paths)
             _validate_output(args.out)

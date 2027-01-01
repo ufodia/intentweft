@@ -101,6 +101,24 @@ A current required failure warrants `needs-action`. Missing or pending evidence 
 
 See [GitHub's rerun behavior](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/re-run-workflows-and-jobs). The fallback check was inspired by [gstack's late-indexing case](https://github.com/garrytan/gstack/commit/59263ffc4d11dcf310d05dd54c3241515fd312a7).
 
+## Check a JUnit report
+
+When a check relies on a local JUnit XML report, confirm its revision, job, test selection and attempt. Run the helper against a stable copy with an explicit project root.
+
+```sh
+python -I -B "<skill-dir>/scripts/evidence.py" junit test-results/junit.xml --root .
+```
+
+The helper counts each named test case once across nested suites. Compare its SHA-256 with the retained file source. The JSON omits names and logs. Inspect the original privately to identify the assertions behind a requirement.
+
+- `all_reported_passed` exits 0. Check that the intended tests appear in this report before crediting a requirement. A filter can leave a perfectly green subset.
+- `review` exits 1. Check for skipped or missing cases, retry markers, unknown outcomes and inconsistent totals. Record an unexecuted required check as `not-run` and keep its requirement unknown. Explain any legitimate optional skips.
+- `failures` exits 1. Retain observed failures and errors even if a counter says zero. `retried` overlaps the outcome counts. Check the runner's attempt history before interpreting a retry.
+
+One UTF-8 JUnit file up to 8 MiB is supported, with unqualified `testsuite` or `testsuites` elements. Extension fields and suite totals differ across runners. Positive disabled counts need review. Unsupported structures, DTDs, invalid files or missing JSON leave the check unverified. No tests are run. The command does not edit the assessment.
+
+The case-level comparison was inspired by [Testland QA's JUnit analysis](https://github.com/testland/qa/blob/cfa6817f796fccdc1e7e70aecf3233a848ff83e5/plugins/qa-test-reporting/skills/junit-xml-analysis/SKILL.md) (MIT). See also [Surefire retry markers](https://maven.apache.org/surefire/maven-surefire-plugin/examples/rerun-failing-tests.html).
+
 ## Check a tracked build output
 
 Trace the packaging or delivery entry point to the exact artifact users will receive. Include that artifact in the review when its behavior matters, even if its path is absent from the diff. Record the candidate snapshot, generation inputs, and relevant toolchain. Use the authorized build procedure to regenerate into a disposable location while preserving the reviewed artifact.

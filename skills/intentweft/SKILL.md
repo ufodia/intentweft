@@ -73,6 +73,8 @@ When a scheduled job must produce or deliver something, [verify the scheduled ru
 
 If an authorized non-mobile release review depends on GitHub Actions, [match required checks to the exact revision and attempt](references/review-protocol.md#match-release-checks-to-a-github-revision).
 
+For a supplied JUnit XML artifact, [reconcile the cases with the reported counts](references/review-protocol.md#check-a-junit-report) before citing a green build. Verify that the required tests actually ran.
+
 When the reviewed delivery uses a tracked build output, [check the artifact that will ship](references/review-protocol.md#check-a-tracked-build-output).
 
 Use the bundled helper when a durable report needs file freshness and structural checks:

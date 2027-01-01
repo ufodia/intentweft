@@ -1,6 +1,7 @@
 """Regression tests for evidence boundaries, report references, and verdict rules."""
 
 import copy
+import hashlib
 import importlib.util
 import io
 import json
@@ -38,6 +39,72 @@ class EvidenceTests(unittest.TestCase):
 
     def tearDown(self):
         self.temp.cleanup()
+
+    def junit(self, xml):
+        (self.root / "results.xml").write_bytes(xml.encode("utf-8"))
+        return evidence.junit_summary(self.root, "results.xml")
+
+    def test_junit_counts_leaves_once_and_binds_the_review_to_the_input(self):
+        xml = ('<testsuites tests="2"><testsuite tests="1"><testcase name="a"/></testsuite>'
+               '<testsuite><testsuite><testcase name="b"><system-err>private log</system-err>'
+               '</testcase></testsuite></testsuite></testsuites>')
+        report = self.junit(xml)
+        self.assertEqual(report["state"], "all_reported_passed")
+        self.assertEqual(report["sha256"], hashlib.sha256(xml.encode()).hexdigest())
+        self.assertEqual((report["cases"], report["passed"]), (2, 2))
+        self.assertNotIn("private log", str(report))
+
+    def test_junit_counts_skips_and_disputed_totals_even_in_green_suites(self):
+        report = self.junit('<testsuite tests="3" skipped="0"><testcase name="a"/>'
+                            '<testcase name="b"><skipped/></testcase></testsuite>')
+        self.assertEqual(report["state"], "review")
+        self.assertEqual((report["passed"], report["skipped"], report["counter_warnings"]), (1, 1, 2))
+        self.assertEqual(self.junit("<testsuite/>")["state"], "review")
+
+    def test_junit_uncertain_and_retried_cases_do_not_count_as_passes(self):
+        report = self.junit('<testsuite><testcase name="a"><flakyError/></testcase>'
+                            '<testcase name="b" status="notrun"/><testcase name="c" result="custom"/>'
+                            '<testcase name="d"><other/></testcase></testsuite>')
+        self.assertEqual(report["state"], "review")
+        self.assertEqual((report["uncertain"], report["skipped"], report["retried"], report["passed"]),
+                         (3, 1, 1, 0))
+
+    def test_junit_failures_survive_retries_and_conflicting_counters(self):
+        report = self.junit('<testsuite failures="0"><testcase name="a"><failure/><rerunFailure/>'
+                            '</testcase><testcase name="b"><error/></testcase>'
+                            '<testcase name="c" result="failed"/></testsuite>')
+        self.assertEqual(report["state"], "failures")
+        self.assertEqual((report["cases"], report["failed"], report["errors"], report["retried"]),
+                         (3, 2, 1, 1))
+
+    def test_junit_flags_nonstandard_outcomes_but_accepts_html_in_logs(self):
+        for attr in ("disabled", "skipped", "failed", "error"):
+            xml = ('<testsuite><testcase name="a" ' + attr + '="true">'
+                   '<system-out><![CDATA[<!DOCTYPE html>]]></system-out></testcase></testsuite>')
+            self.assertEqual(self.junit(xml)["uncertain"], 1)
+            self.assertEqual(self.junit(xml.replace('"true"', '"false"'))["passed"], 1)
+
+    def test_junit_rejects_invalid_structure_and_unsupported_xml(self):
+        for xml in ('<other/>', '<testsuite>', '<testsuite tests="-1"/>',
+                    '<testsuite><testcase/></testsuite>', '<testsuite><custom/></testsuite>',
+                    '<testsuite><properties><testcase name="a"/></properties></testsuite>',
+                    '<!DOCTYPE testsuite [<!ENTITY note "secret">]><testsuite/>',
+                    '<testsuite>' * 35 + '</testsuite>' * 35, '<testsuite/>\x00',
+                    ' ' * (8 * 1024 * 1024) + '<testsuite/>'):
+            with self.subTest(size=len(xml)), self.assertRaises(evidence.EvidenceError):
+                self.junit(xml)
+        with self.assertRaises(evidence.EvidenceError):
+            evidence.junit_summary(self.root, "../results.xml")
+
+    def test_junit_cli_suppresses_logs_and_returns_nonzero_on_review(self):
+        for marker, code in [("", 0), ("<skipped/>", 1), ("<failure/>", 1)]:
+            self.junit('<testsuite><testcase name="private name">' + marker +
+                       '<system-out>private output</system-out></testcase></testsuite>')
+            output = io.StringIO()
+            with redirect_stdout(output):
+                self.assertEqual(evidence.main(["junit", "results.xml", "--root", str(self.root)]), code)
+            self.assertEqual(json.loads(output.getvalue())["cases"], 1)
+            self.assertNotIn("private", output.getvalue())
 
     def test_snapshot_contains_only_fingerprints(self):
         result = evidence.capture(self.root, ["policy.md"])

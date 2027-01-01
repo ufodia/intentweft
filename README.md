@@ -135,6 +135,12 @@ Read the complete [worked example](examples/location-privacy/REVIEW.md) or explo
 
 ## Optional evidence helper
 
+**Did the required tests run?** A JUnit suite can report zero failures when one test passed and the other was skipped. The [local JUnit check](skills/intentweft/references/review-protocol.md#check-a-junit-report) returns `review` in that example, with one pass and one skip. It compares case results with suite totals, flags retries and records the file fingerprint without printing test names or logs.
+
+```sh
+python -I -B skills/intentweft/scripts/evidence.py junit test-results/junit.xml --root .
+```
+
 For a durable JSON report, fingerprint only the files you selected:
 
 ~~~bash
